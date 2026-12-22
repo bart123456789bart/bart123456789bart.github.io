@@ -6,24 +6,45 @@
 <title>我的個人網站</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; color:#16181d; background:#f2f3f5; line-height:1.8; }
-  header { background:linear-gradient(120deg,#0d0f14 55%,#ff5a00 55.2%); color:#fff; padding:100px 8vw 90px; }
-  header .tag { letter-spacing:6px; color:#ff7a2f; font-size:14px; font-weight:800; margin-bottom:16px; }
-  header h1 { font-size:56px; font-weight:900; font-style:italic; line-height:1.15; margin-bottom:14px; }
-  header p { color:#d7dbe2; font-size:19px; font-weight:700; }
-  header .motto { display:inline-block; margin-top:26px; background:#ff5a00; color:#fff; font-weight:900; font-style:italic; padding:8px 22px; transform:skewX(-12deg); }
-  nav { background:#0d0f14; position:sticky; top:0; text-align:center; padding:15px; z-index:10; }
-  nav a { color:#fff; text-decoration:none; margin:0 18px; font-weight:800; font-style:italic; }
-  nav a:hover { color:#ff7a2f; }
-  main { max-width:920px; margin:0 auto; padding:54px 22px 76px; }
-  section { background:#fff; border-radius:6px; padding:38px 42px; margin-bottom:30px; box-shadow:0 8px 24px rgba(13,15,20,.09); border-top:6px solid #ff5a00; }
-  section h2 { font-size:28px; font-weight:900; font-style:italic; margin-bottom:18px; }
-  section h2 span { color:#ff5a00; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px; }
-  .card { background:#0d0f14; color:#e8ebf0; border-radius:6px; padding:24px; }
-  .card h3 { color:#ff7a2f; margin-bottom:8px; font-size:19px; font-style:italic; }
-  ul { padding-left:22px; font-weight:600; }
-  footer { text-align:center; color:#7a828e; padding:32px; font-size:14px; font-weight:700; }
+  html { scroll-behavior:smooth; }
+  body { font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; color:#1a1c22; background:#eceef2; line-height:1.85; }
+  header { position:relative; overflow:hidden; color:#fff; padding:120px 8vw 110px;
+    background:radial-gradient(900px 480px at 85% -10%, rgba(255,122,47,.55), transparent 60%),
+               radial-gradient(700px 420px at -10% 110%, rgba(216,169,78,.35), transparent 60%),
+               linear-gradient(120deg,#07090e 58%,#1a1208 58.2%,#3a1c04 100%); }
+  header::after { content:""; position:absolute; inset:auto -10% -46% -10%; height:55%;
+    background:repeating-linear-gradient(115deg, transparent 0 46px, rgba(255,255,255,.045) 46px 48px); pointer-events:none; }
+  header .tag { letter-spacing:8px; color:#e9bc63; font-size:14px; font-weight:800; margin-bottom:18px; }
+  header h1 { font-size:64px; font-weight:900; font-style:italic; line-height:1.12; margin-bottom:16px;
+    background:linear-gradient(92deg,#ffffff 30%,#ffd98a 62%,#ff7a2f); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { color:#d9dee8; font-size:20px; font-weight:700; }
+  header .motto { display:inline-block; margin-top:30px; font-weight:900; font-style:italic; font-size:18px; color:#140c02;
+    background:linear-gradient(92deg,#f6d488,#e9a63c 55%,#ff7a2f); padding:11px 30px; transform:skewX(-12deg);
+    box-shadow:0 12px 34px rgba(255,122,47,.45); }
+  .stats { display:flex; gap:18px; flex-wrap:wrap; margin-top:52px; position:relative; z-index:1; }
+  .stat { background:rgba(255,255,255,.07); border:1px solid rgba(233,188,99,.45); border-radius:10px; padding:16px 26px; backdrop-filter:blur(6px); }
+  .stat b { display:block; font-size:30px; font-style:italic; color:#ffd98a; line-height:1.2; }
+  .stat span { font-size:13px; letter-spacing:2px; color:#c6cdd9; font-weight:700; }
+  nav { background:rgba(7,9,14,.96); position:sticky; top:0; text-align:center; padding:16px; z-index:10; border-bottom:2px solid #e9a63c; }
+  nav a { color:#fff; text-decoration:none; margin:0 20px; font-weight:800; font-style:italic; transition:color .2s; }
+  nav a:hover { color:#ffb35c; }
+  main { max-width:940px; margin:0 auto; padding:60px 22px 84px; }
+  section { background:linear-gradient(180deg,#ffffff,#fbfaf7); border-radius:14px; padding:44px 48px; margin-bottom:34px;
+    box-shadow:0 16px 40px rgba(10,12,20,.12); border-top:6px solid transparent;
+    border-image:linear-gradient(92deg,#e9a63c,#ff5a00) 1; transition:transform .25s, box-shadow .25s; }
+  section:hover { transform:translateY(-4px); box-shadow:0 24px 52px rgba(10,12,20,.16); }
+  section h2 { font-size:30px; font-weight:900; font-style:italic; margin-bottom:20px; }
+  section h2 span { background:linear-gradient(92deg,#e9a63c,#ff5a00); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; }
+  .card { position:relative; overflow:hidden; color:#eceff5; border-radius:12px; padding:28px;
+    background:radial-gradient(320px 180px at 110% -20%, rgba(255,122,47,.5), transparent 60%), linear-gradient(145deg,#141824,#07090e);
+    border:1px solid rgba(233,188,99,.35); transition:transform .25s; }
+  .card:hover { transform:translateY(-6px) scale(1.015); }
+  .card h3 { color:#ffd98a; margin-bottom:10px; font-size:20px; font-style:italic; }
+  ul { padding-left:24px; font-weight:600; }
+  ul li::marker { color:#ff5a00; }
+  footer { text-align:center; color:#7a828e; padding:36px; font-size:14px; font-weight:700; }
+  @media (max-width:640px){ header h1{font-size:42px} section{padding:32px 26px} nav a{margin:0 10px} }
 </style>
 </head>
 <body>
@@ -32,6 +53,11 @@
   <h1>你好，我是蔡同學</h1>
   <p>空軍官校航空管理學系三年級</p>
   <div class="motto">適者生存，不適者淘汰！</div>
+  <div class="stats">
+    <div class="stat"><b>3rd</b><span>年級 YEAR</span></div>
+    <div class="stat"><b>航空管理</b><span>主修 MAJOR</span></div>
+    <div class="stat"><b>100%</b><span>全力以赴 ALL IN</span></div>
+  </div>
 </header>
 <nav>
   <a href="#about">關於我</a>
@@ -47,9 +73,9 @@
   <section id="study">
     <h2><span>02</span> 學習歷程</h2>
     <div class="cards">
-      <div class="card"><h3>航空管理</h3><p>學習航空產業運作、機場管理與飛航安全等專業知識。</p></div>
-      <div class="card"><h3>專案管理</h3><p>修習專案管理課程，學習 SMART 目標、WBS、AON 網路圖與甘特圖等工具。</p></div>
-      <div class="card"><h3>英語學習</h3><p>持續加強英語聽說讀寫能力，為未來的國際交流做準備。</p></div>
+      <div class="card"><h3>✈ 航空管理</h3><p>學習航空產業運作、機場管理與飛航安全等專業知識。</p></div>
+      <div class="card"><h3>◆ 專案管理</h3><p>修習專案管理課程，學習 SMART 目標、WBS、AON 網路圖與甘特圖等工具。</p></div>
+      <div class="card"><h3>★ 英語學習</h3><p>持續加強英語聽說讀寫能力，為未來的國際交流做準備。</p></div>
     </div>
   </section>
   <section id="interest">
