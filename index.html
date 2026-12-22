@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的個人網站</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; color:#1c2733; background:#f5f7fa; line-height:1.8; }
+  header { background:linear-gradient(135deg,#0b1e3a,#14406e); color:#fff; text-align:center; padding:90px 20px 70px; }
+  header .tag { letter-spacing:4px; color:#d8a94e; font-size:14px; margin-bottom:14px; }
+  header h1 { font-size:44px; margin-bottom:12px; }
+  header p { color:#c9d6e8; font-size:18px; }
+  nav { background:#fff; box-shadow:0 2px 10px rgba(0,0,0,.06); position:sticky; top:0; text-align:center; padding:14px; }
+  nav a { color:#14406e; text-decoration:none; margin:0 16px; font-weight:700; }
+  nav a:hover { color:#d8a94e; }
+  main { max-width:880px; margin:0 auto; padding:50px 22px 70px; }
+  section { background:#fff; border-radius:16px; padding:36px 40px; margin-bottom:28px; box-shadow:0 4px 18px rgba(20,64,110,.07); }
+  section h2 { color:#0b1e3a; font-size:26px; border-left:5px solid #d8a94e; padding-left:14px; margin-bottom:18px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
+  .card { background:#eef3f9; border-radius:12px; padding:20px; }
+  .card h3 { color:#14406e; margin-bottom:8px; font-size:18px; }
+  ul { padding-left:22px; }
+  footer { text-align:center; color:#7a8794; padding:30px; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">PERSONAL WEBSITE</div>
+  <h1>你好，我是蔡同學</h1>
+  <p>空軍官校航空管理學系三年級</p>
+</header>
+<nav>
+  <a href="#about">關於我</a>
+  <a href="#study">學習歷程</a>
+  <a href="#interest">興趣專長</a>
+  <a href="#goal">未來目標</a>
+</nav>
+<main>
+  <section id="about">
+    <h2>關於我</h2>
+    <p>我目前就讀空軍官校航空管理學系三年級，對航空管理、專案規劃與團隊領導有濃厚興趣。在軍校的訓練中，我學到紀律、責任感與團隊合作，也希望透過這個網站，記錄自己的學習歷程與成長。</p>
+  </section>
+  <section id="study">
+    <h2>學習歷程</h2>
+    <div class="cards">
+      <div class="card"><h3>航空管理</h3><p>學習航空產業運作、機場管理與飛航安全等專業知識。</p></div>
+      <div class="card"><h3>專案管理</h3><p>修習專案管理課程，學習 SMART 目標、WBS、AON 網路圖與甘特圖等工具。</p></div>
+      <div class="card"><h3>英語學習</h3><p>持續加強英語聽說讀寫能力，為未來的國際交流做準備。</p></div>
+    </div>
+  </section>
+  <section id="interest">
+    <h2>興趣專長</h2>
+    <ul>
+      <li>團隊活動企劃與執行</li>
+      <li>簡報製作與口頭報告</li>
+      <li>運動與體能訓練</li>
+      <li>探索新科技與網站製作</li>
+    </ul>
+  </section>
+  <section id="goal">
+    <h2>未來目標</h2>
+    <p>短期目標是順利完成學業、提升英語能力；長期則希望成為一位具備專業知識、領導能力與國際視野的空軍軍官，為國家與社會貢獻所學。</p>
+  </section>
+</main>
+<footer>© 2026 我的個人網站 ｜ 使用 GitHub Pages 建立</footer>
+</body>
+</html>
