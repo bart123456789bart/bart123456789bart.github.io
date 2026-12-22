@@ -60,3 +60,17 @@ header h1{background:linear-gradient(90deg,#fff3d6,#e9bc63,#ff8a3d,#fff3d6);back
 nav a{transition:color .25s,text-shadow .25s}
 nav a:hover{color:#ffd98a;text-shadow:0 0 14px rgba(233,188,99,.8)}
 img{max-width:100%}
+
+/* 白金進化加強版 */
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:#0a0a0c}::-webkit-scrollbar-thumb{background:linear-gradient(#ff5a00,#e9bc63);border-radius:8px}
+header{min-height:82vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+header h1{font-size:clamp(56px,11vw,110px);letter-spacing:2px;text-shadow:none;filter:drop-shadow(0 10px 34px rgba(233,188,99,.35))}
+header .tag{font-size:15px;box-shadow:0 0 24px rgba(233,188,99,.35)}
+header .motto{font-size:clamp(20px,3.4vw,30px);padding:16px 44px;box-shadow:0 18px 44px rgba(255,90,0,.45)}
+nav{backdrop-filter:blur(14px);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+section{position:relative}
+section:before{content:"";position:absolute;inset:-2px;border-radius:22px;padding:2px;background:linear-gradient(135deg,#ff5a00,#e9bc63,#fff3d6,#e9bc63);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.85}
+h2{font-size:clamp(30px,5vw,44px)}
+.card,.entry{border-radius:18px}
+.card:hover,.entry:hover{transform:translateY(-8px) scale(1.02)}
+.hero-img{border:2px solid rgba(233,188,99,.6);box-shadow:0 24px 60px rgba(0,0,0,.55)}
