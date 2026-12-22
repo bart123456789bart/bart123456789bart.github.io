@@ -74,3 +74,18 @@ h2{font-size:clamp(30px,5vw,44px)}
 .card,.entry{border-radius:18px}
 .card:hover,.entry:hover{transform:translateY(-8px) scale(1.02)}
 .hero-img{border:2px solid rgba(233,188,99,.6);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+
+/* 傳奇等級 */
+body{background:#050607}
+body:before{content:"";position:fixed;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(233,188,99,.10),transparent,rgba(255,90,0,.08),transparent);animation:aurora 26s linear infinite;pointer-events:none;z-index:0}
+@keyframes aurora{to{transform:rotate(360deg)}}
+header,section,footer,nav{position:relative;z-index:1}
+.legend{display:inline-block;margin-top:26px;padding:10px 26px;border:1px solid #e9bc63;border-radius:999px;color:#ffd98a;font-weight:900;letter-spacing:4px;background:rgba(20,16,8,.65);box-shadow:0 0 30px rgba(233,188,99,.55),inset 0 0 18px rgba(233,188,99,.25);animation:pulse 2.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 52px rgba(233,188,99,.9),inset 0 0 26px rgba(233,188,99,.45)}}
+.ticker{overflow:hidden;white-space:nowrap;border-block:1px solid rgba(233,188,99,.5);background:rgba(10,10,12,.8);padding:12px 0;color:#ffd98a;font-weight:900;letter-spacing:3px}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.card,.entry{transition:transform .35s,box-shadow .35s}
+.card:hover,.entry:hover{box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 34px rgba(233,188,99,.45)}
+h2:before{content:"✦ ";color:#e9bc63}
+footer{letter-spacing:2px}
