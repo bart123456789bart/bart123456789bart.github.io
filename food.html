@@ -87,6 +87,10 @@
  .shop-name{font-size:15.5px}
 }
 #subcats{margin:6px 0 2px}.subcat-label{color:#e9bc63;font-weight:700;margin:10px 0 6px}.subcat-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.back-chip{border-color:rgba(233,188,99,.7)!important;color:#e9bc63!important}
+#map-box{margin:14px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+#map-box iframe{width:100%;height:460px;border:0;display:block}
+#map-box .map-note{padding:10px 14px;color:var(--muted);font-size:13px;line-height:1.7}
+@media(max-width:640px){#map-box iframe{height:360px}}
 </style></head><body>
 <nav><a href="index.html">首頁</a><a href="about.html">關於我</a><a href="interests.html">興趣</a><a href="goals.html">未來目標</a><a href="ai.html">AI 給我的啟發</a></nav>
 <main><a class="back" href="index.html">← 返回首頁</a>
@@ -100,6 +104,8 @@
 <div class="step-label"><span class="no">2</span>選分類</div><h3 id="city-title">先點一個縣市</h3>
 <div id="modes" class="segmented"></div><div id="cats"></div>
 <div id="submodes" class="segmented"></div><div id="subcats"></div>
+<div id="view-toggle" class="segmented" style="display:none"><button id="view-normal" class="on">📋 正常顯示</button><button id="view-map">🗺 地圖顯示</button></div>
+<div id="map-box" style="display:none"></div>
 <h3 id="list-title"></h3>
 <div id="list"></div>
 </section></main><footer>© 2026 蔡育愷 ｜ 使用 GitHub Pages 建立</footer>
@@ -135,7 +141,13 @@ document.querySelectorAll('[data-count]').forEach(el=>{const n=DATA.filter(d=>d.
 function baseShops(){return DATA.filter(d=>(!city||city==='全部地區'||d.city===city)&&(!cat||(mode==='cat'?d.c===cat:(d.dist||'其他區域')===cat)));}
 function shops(){return baseShops().filter(d=>!subcat||(mode==='area'?d.c===(subcat):(d.dist||'其他區域')===subcat)).sort((a,b)=>((b.r==null?-1:b.r)-(a.r==null?-1:a.r)));}
 function shopCard(d){const st=openStatus(d);return '<div class="shop"><div class="shop-top"><a class="shop-name" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.n)+'">'+d.n+'</a>'+(d.r?'<span class="rate">★ '+d.r+'</span>':'')+'</div><div class="shop-meta">'+d.city+(d.dist?'・'+d.dist:'')+'・'+d.c+(d.src?'　<span class="src">📷 '+d.src+'</span>':'')+'</div><div class="shop-status"><span class="status st-'+st.k+'">'+st.label+'</span>'+(d.hours?'<span class="hours">'+hoursText(d)+'</span>':'')+'</div></div>';}
-function renderList(title,arr){lastTitle=title;lastArr=arr;arr=visible(arr);$('list-title').textContent=title+(openOnly?'（只看營業中 '+arr.length+' 家）':'');
+let viewMode='normal';
+function setView(m){viewMode=m;$('view-normal').classList.toggle('on',m==='normal');$('view-map').classList.toggle('on',m==='map');if(lastTitle)renderList(lastTitle,lastArr);}
+document.addEventListener('DOMContentLoaded',()=>{const a=$('view-normal'),b=$('view-map');if(a)a.onclick=()=>setView('normal');if(b)b.onclick=()=>setView('map');});
+function renderList(title,arr){lastTitle=title;lastArr=arr;arr=visible(arr);
+const vt=$('view-toggle');if(vt)vt.style.display=arr.length?'flex':'none';
+const mb=$('map-box');
+if(mb){if(viewMode==='map'&&arr.length){const q=encodeURIComponent(title.replace(/[🍜🍔🥩🍣🍲🍰☕🧊🍱🥟🍚🐂🌴🍞🍝🍛🍴🥢🧋🏮🔥🐟🍖🦐🍕🇻🇳🍳🥗🇮🇳🍢🥪🍽🍸🍗]/g,'').replace(/・/g,' ')+' 美食');mb.style.display='block';mb.innerHTML='<iframe loading="lazy" src="https://maps.google.com/maps?q='+q+'&z=14&output=embed"></iframe><div class="map-note">🗺 地圖顯示該區位置與店家分布，放大可看哪條路上有賣。下方列表點店名開 Google 地圖確認確切位置與營業時間。</div>';}else{mb.style.display='none';mb.innerHTML='';}}$('list-title').textContent=title+(openOnly?'（只看營業中 '+arr.length+' 家）':'');
  if(!arr.length){$('list').innerHTML='<p class="empty-msg">'+(openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以關掉「只看營業中」看全部。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
  $('list').innerHTML=arr.map(shopCard).join('');}
 function renderSubmodes(){
