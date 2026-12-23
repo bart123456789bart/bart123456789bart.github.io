@@ -162,15 +162,13 @@ document.getElementById('openonly').onclick=function(){setListMode(openOnly?'rat
 document.querySelectorAll('[data-count]').forEach(el=>{const n=DATA.filter(d=>d.city===el.dataset.count).length;el.textContent=n?n+' 家':'';});
 function baseShops(){return DATA.filter(d=>(!city||city==='全部地區'||d.city===city)&&(!cat||(mode==='cat'?d.c===cat:(d.dist||'其他區域')===cat)));}
 function shops(){return baseShops().filter(d=>!subcat||(mode==='area'?d.c===(subcat):(d.dist||'其他區域')===subcat)).sort((a,b)=>((b.r==null?-1:b.r)-(a.r==null?-1:a.r)));}
-let randomMode=false,randomShop=null,randomFallback=false;
-function pickRandomShop(){const arr=baseShops();
+let randomMode=false,randomShop=null,randomFallback=false,randomKind='any';
+function pickRandomShop(){const arr=randomKind==='type'?shops():baseShops();
  const openArr=arr.filter(d=>['open','soon'].includes(openStatus(d).k));
  const source=randomFallback?arr:openArr;
  if(!source.length){randomShop=null;return;}
- let pool=source.filter(d=>d.r!=null&&d.r>=4.0);
- if(!pool.length){const rated=source.filter(d=>d.r!=null);
-  if(rated.length){const mx=Math.max(...rated.map(d=>d.r));pool=rated.filter(d=>d.r>=mx-0.2);}
-  else pool=source;}
+ let pool=source.filter(d=>d.r!=null&&d.r>=3.0);
+ if(!pool.length){randomShop=null;return;}
  if(pool.length>1&&randomShop&&pool.includes(randomShop))pool=pool.filter(d=>d!==randomShop);
  randomShop=pool[Math.floor(Math.random()*pool.length)];}
 function shopCard(d){const st=openStatus(d);return '<div class="shop"><div class="shop-top"><a class="shop-name" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.n)+'">'+d.n+'</a>'+(d.r?'<span class="rate">★ '+d.r+'</span>':'')+'</div><div class="shop-meta">'+d.city+(d.dist?'・'+d.dist:'')+'・'+d.c+(d.src?'　<span class="src">📷 '+d.src+'</span>':'')+'</div><div class="shop-status"><span class="status st-'+st.k+'">'+st.label+'</span>'+(d.hours?'<span class="hours">'+hoursText(d)+'</span>':'')+'</div></div>';}
@@ -308,10 +306,12 @@ $('list-rating').textContent='⭐ 評價（'+base.length+'）';}
 syncOpenUI();
 const mb=$('map-box');
 if(mb){if(viewMode==='map'&&arr.length){renderDistrictMap(mb,arr,title);}else{mb.style.display='none';mb.innerHTML='';}}
-if(randomMode){$('list-title').textContent=title+'・🎲 想不到吃什麼（'+(randomFallback?'隨機挑一間評價不錯的店':'隨機挑一間營業中、評價不錯的店')+'）';
+if(randomMode){$('list-title').textContent=title+'・'+(randomKind==='type'?'🎲 幫我選一家店':'🎲 想不到吃什麼')+'（'+(randomFallback?'隨機挑一間評分3.0以上的店':'隨機挑一間營業中、評分3.0以上的店')+'）';
  if(randomShop){$('list').innerHTML=shopCard(randomShop)+'<div class="reroll-row"><button class="chip" id="reroll">🎲 再挑一間</button></div>';
   const rb2=$('reroll');if(rb2)rb2.onclick=()=>{pickRandomShop();renderList(lastTitle,lastArr);};}
- else{$('list').innerHTML='<p class="empty-msg">目前這個區域沒有查證到正在營業的店（休息中與營業時間未知的店不會抽選）。可以換一個區域，或改抽全部評價不錯的店。</p><div class="reroll-row"><button class="chip" id="random-all">⭐ 改抽全部評價</button></div>';
+ else if(randomFallback){$('list').innerHTML='<p class="empty-msg">這個範圍目前沒有評分3.0以上的店可以抽選，可以換一個區域或食物種類，或看全部店家。</p><div class="reroll-row"><button class="chip" id="random-exit">↩ 看全部店家</button></div>';
+  const re=$('random-exit');if(re)re.onclick=()=>{randomMode=false;randomShop=null;randomFallback=false;renderSubcats();renderList(listTitle(),shops());};}
+ else{$('list').innerHTML='<p class="empty-msg">目前'+(randomKind==='type'?'這個區域的這類食物':'這個區域')+'沒有查證到正在營業、且評分3.0以上的店（休息中、營業時間未知與評分未達3.0的店不會抽選）。可以換一個區域或食物種類，或改抽全部評分3.0以上的店。</p><div class="reroll-row"><button class="chip" id="random-all">⭐ 改抽全部評價</button></div>';
   const ra=$('random-all');if(ra)ra.onclick=()=>{randomFallback=true;pickRandomShop();renderList(lastTitle,lastArr);};}
  return;}
 $('list-title').textContent=title+(openOnly?'（營業中 '+arr.length+' 家）':'（評價高到低 '+arr.length+' 家）');
@@ -331,10 +331,12 @@ function renderSubcats(){
   const key=d=>mode==='area'?d.c:(d.dist||'其他區域');
   const keys=[...new Set(arr.map(key))].sort((a,b)=>arr.filter(d=>key(d)===b).length-arr.filter(d=>key(d)===a).length);
   const label=mode==='area'?'選食物種類':'選區域';
-  const randomChip=mode==='area'?'<button class="chip random-chip'+(randomMode?' on':'')+'" id="random-pick">🎲 想不到吃什麼</button>':'';
-  box.innerHTML='<div class="subcat-label">③ '+label+'</div><div class="subcat-row">'+back+randomChip+'<button class="chip'+(!subcat&&!randomMode?' on':'')+'" data-subcat="">全部<span class="cnt">'+arr.length+'</span></button>'+keys.map(k=>'<button class="chip'+(subcat===k?' on':'')+'" data-subcat="'+k+'">'+k+'<span class="cnt">'+arr.filter(d=>key(d)===k).length+'</span></button>').join('')+'</div>';
+  const randomChip=mode==='area'?'<button class="chip random-chip'+(randomMode&&randomKind==='any'?' on':'')+'" id="random-pick">🎲 想不到吃什麼</button>':'';
+  const pickChip=subcat?'<button class="chip random-chip'+(randomMode&&randomKind==='type'?' on':'')+'" id="pick-one">🎲 幫我選一家店</button>':'';
+  box.innerHTML='<div class="subcat-label">③ '+label+'</div><div class="subcat-row">'+back+randomChip+'<button class="chip'+(!subcat&&!randomMode?' on':'')+'" data-subcat="">全部<span class="cnt">'+arr.length+'</span></button>'+pickChip+keys.map(k=>'<button class="chip'+(subcat===k?' on':'')+'" data-subcat="'+k+'">'+k+'<span class="cnt">'+arr.filter(d=>key(d)===k).length+'</span></button>').join('')+'</div>';
   box.querySelectorAll('[data-subcat]').forEach(b=>b.onclick=()=>{randomMode=false;randomShop=null;subcat=b.dataset.subcat||null;renderSubcats();renderList(listTitle(),shops());});
-  const rp=$('random-pick');if(rp)rp.onclick=()=>{subcat=null;randomMode=true;randomFallback=false;randomShop=null;listMode='rating';openOnly=false;viewMode='normal';$('view-normal').classList.add('on');$('view-map').classList.remove('on');syncOpenUI();pickRandomShop();renderSubcats();renderList(listTitle(),shops());$('list-title').scrollIntoView({behavior:'smooth',block:'start'});};
+  const rp=$('random-pick');if(rp)rp.onclick=()=>{subcat=null;randomMode=true;randomKind='any';randomFallback=false;randomShop=null;listMode='rating';openOnly=false;viewMode='normal';$('view-normal').classList.add('on');$('view-map').classList.remove('on');syncOpenUI();pickRandomShop();renderSubcats();renderList(listTitle(),shops());$('list-title').scrollIntoView({behavior:'smooth',block:'start'});};
+  const po=$('pick-one');if(po)po.onclick=()=>{randomMode=true;randomKind='type';randomFallback=false;randomShop=null;listMode='rating';openOnly=false;viewMode='normal';$('view-normal').classList.add('on');$('view-map').classList.remove('on');syncOpenUI();pickRandomShop();renderSubcats();renderList(listTitle(),shops());$('list-title').scrollIntoView({behavior:'smooth',block:'start'});};
  }
  const bb=$('backbtn');if(bb)bb.onclick=()=>{randomMode=false;randomShop=null;if(subcat){subcat=null;renderSubcats();renderList(listTitle(),shops());}else{cat=null;subcat=null;document.querySelectorAll('#cats .chip').forEach(x=>x.classList.toggle('on',!x.dataset.cat));renderSubmodes();renderList(city+'・全部',shops());}};
 }
