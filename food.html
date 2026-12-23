@@ -19,6 +19,9 @@
 .chip .cnt{font-size:12px;font-weight:900;background:rgba(233,188,99,.18);color:var(--gold-l);border-radius:999px;padding:1px 8px}
 .chip.on .cnt{background:rgba(20,16,10,.22);color:#14100a}
 .random-chip{border-style:dashed}
+#pick-one-row{display:flex;justify-content:center;margin:0 0 14px}
+#pick-one-row .chip{min-height:44px;padding:10px 22px;font-size:16px}
+@media(max-width:640px){#pick-one-row .chip{width:100%;justify-content:center;font-size:15px}}
 .reroll-row{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:6px 0 2px;grid-column:1/-1}
 .reroll-row .chip{min-height:44px;padding:10px 22px;font-size:16px}
 @media(max-width:640px){.reroll-row .chip{width:100%;justify-content:center;font-size:15px}}
@@ -124,6 +127,7 @@
 <div id="submodes" class="segmented"></div><div id="subcats"></div>
 <div id="view-toggle" class="segmented" style="display:none"><button id="view-normal" class="on">📋 正常顯示</button><button id="view-map">🗺 地圖顯示</button></div>
 <div id="list-mode-toggle" class="segmented sub" style="display:none"><button id="list-open">🟢 營業中</button><button id="list-rating" class="on">⭐ 評價</button></div>
+<div id="pick-one-row" style="display:none"><button class="chip random-chip" id="pick-one">🎲 幫我選一家店</button></div>
 <div id="map-box" style="display:none"></div>
 <h3 id="list-title"></h3>
 <div id="list"></div>
@@ -304,6 +308,7 @@ if(lt){lt.style.display=(viewMode==='normal'&&base.length&&!randomMode)?'flex':'
 $('list-open').textContent='🟢 營業中（'+openArr.length+'）';
 $('list-rating').textContent='⭐ 評價（'+base.length+'）';}
 syncOpenUI();
+const por=$('pick-one-row');if(por){por.style.display=(subcat&&base.length&&!title.startsWith('搜尋'))?'flex':'none';const pob=$('pick-one');if(pob)pob.classList.toggle('on',!!(randomMode&&randomKind==='type'));}
 const mb=$('map-box');
 if(mb){if(viewMode==='map'&&arr.length){renderDistrictMap(mb,arr,title);}else{mb.style.display='none';mb.innerHTML='';}}
 if(randomMode){$('list-title').textContent=title+'・'+(randomKind==='type'?'🎲 幫我選一家店':'🎲 想不到吃什麼')+'（'+(randomFallback?'隨機挑一間評分3.0以上的店':'隨機挑一間營業中、評分3.0以上的店')+'）';
@@ -332,8 +337,7 @@ function renderSubcats(){
   const keys=[...new Set(arr.map(key))].sort((a,b)=>arr.filter(d=>key(d)===b).length-arr.filter(d=>key(d)===a).length);
   const label=mode==='area'?'選食物種類':'選區域';
   const randomChip=mode==='area'?'<button class="chip random-chip'+(randomMode&&randomKind==='any'?' on':'')+'" id="random-pick">🎲 想不到吃什麼</button>':'';
-  const pickChip=subcat?'<button class="chip random-chip'+(randomMode&&randomKind==='type'?' on':'')+'" id="pick-one">🎲 幫我選一家店</button>':'';
-  box.innerHTML='<div class="subcat-label">③ '+label+'</div><div class="subcat-row">'+back+randomChip+'<button class="chip'+(!subcat&&!randomMode?' on':'')+'" data-subcat="">全部<span class="cnt">'+arr.length+'</span></button>'+pickChip+keys.map(k=>'<button class="chip'+(subcat===k?' on':'')+'" data-subcat="'+k+'">'+k+'<span class="cnt">'+arr.filter(d=>key(d)===k).length+'</span></button>').join('')+'</div>';
+  box.innerHTML='<div class="subcat-label">③ '+label+'</div><div class="subcat-row">'+back+randomChip+'<button class="chip'+(!subcat&&!randomMode?' on':'')+'" data-subcat="">全部<span class="cnt">'+arr.length+'</span></button>'+keys.map(k=>'<button class="chip'+(subcat===k?' on':'')+'" data-subcat="'+k+'">'+k+'<span class="cnt">'+arr.filter(d=>key(d)===k).length+'</span></button>').join('')+'</div>';
   box.querySelectorAll('[data-subcat]').forEach(b=>b.onclick=()=>{randomMode=false;randomShop=null;subcat=b.dataset.subcat||null;renderSubcats();renderList(listTitle(),shops());});
   const rp=$('random-pick');if(rp)rp.onclick=()=>{subcat=null;randomMode=true;randomKind='any';randomFallback=false;randomShop=null;listMode='rating';openOnly=false;viewMode='normal';$('view-normal').classList.add('on');$('view-map').classList.remove('on');syncOpenUI();pickRandomShop();renderSubcats();renderList(listTitle(),shops());$('list-title').scrollIntoView({behavior:'smooth',block:'start'});};
   const po=$('pick-one');if(po)po.onclick=()=>{randomMode=true;randomKind='type';randomFallback=false;randomShop=null;listMode='rating';openOnly=false;viewMode='normal';$('view-normal').classList.add('on');$('view-map').classList.remove('on');syncOpenUI();pickRandomShop();renderSubcats();renderList(listTitle(),shops());$('list-title').scrollIntoView({behavior:'smooth',block:'start'});};
