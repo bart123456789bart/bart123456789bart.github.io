@@ -32,6 +32,23 @@
  .rate{text-align:right}
 }
 @media(min-width:1300px){#list{grid-template-columns:repeat(3,1fr)}}
+
+/* 手機版格式修正 */
+@media(max-width:640px){
+ html,body{overflow-x:hidden}
+ nav{padding:12px 6px}
+ nav a{margin:0 6px;font-size:14px}
+ main{padding:28px 12px 60px}
+ section{padding:26px 16px}
+ h2{font-size:25px}
+ .mapwrap{max-width:100%;margin:6px auto}
+ .mapwrap svg{width:100%;height:auto}
+ #q{font-size:15px;padding:13px 16px}
+ .chip{font-size:14px;padding:8px 13px;margin:0 6px 8px 0}
+ .shop{padding:12px 14px;gap:10px}
+ .shop a{overflow-wrap:anywhere}
+ .rate{font-size:14px;text-align:right}
+}
 </style></head><body>
 <nav><a href="index.html">首頁</a><a href="about.html">關於我</a><a href="interests.html">興趣</a><a href="goals.html">未來目標</a><a href="ai.html">AI 給我的啟發</a></nav>
 <main><a class="back" href="index.html">← 返回首頁</a>
