@@ -88,8 +88,8 @@
 }
 #subcats{margin:6px 0 2px}.subcat-label{color:#e9bc63;font-weight:700;margin:10px 0 6px}.subcat-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.back-chip{border-color:rgba(233,188,99,.7)!important;color:#e9bc63!important}
 #map-box{margin:14px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
-#district-svg{width:100%;height:min(72vh,640px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 50% 40%,#1a1f2e,#0b0e12 75%)}
-@media(max-width:640px){#district-svg{height:min(62vh,480px)}}
+#district-svg{width:min(100%,calc(min(72vh,640px)*var(--map-ar,1)));aspect-ratio:var(--map-ar,1);height:auto;max-height:min(72vh,640px);margin:0 auto;display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 50% 40%,#1a1f2e,#0b0e12 75%)}
+@media(max-width:640px){#district-svg{width:min(100%,calc(min(62vh,480px)*var(--map-ar,1)));max-height:min(62vh,480px)}}
 .dist-path{fill:#171b26;stroke:var(--gold);stroke-width:1.4;pointer-events:all;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
 .dist-path:hover{fill:#8a5a1e}.dist-path.on{fill:rgba(233,188,99,.55)}
 .dist-label{fill:var(--gold-l);font-weight:900;text-anchor:middle;pointer-events:all;cursor:pointer;paint-order:stroke;stroke:#0b0e12;stroke-width:3px;stroke-linejoin:round}
@@ -185,7 +185,7 @@ function renderDistrictMap(mb,arr,title){
   let pts=focus.flatMap(t=>t.p.flat()).filter(p=>zoomTown||p[0]<122).map(p=>proj(p[0],p[1]));
   if(!zoomTown&&withCoord.length)pts=pts.concat(withCoord.map(d=>proj(d.lng,d.lat)));
   let minX=Math.min(...pts.map(p=>p[0])),maxX=Math.max(...pts.map(p=>p[0])),minY=Math.min(...pts.map(p=>p[1])),maxY=Math.max(...pts.map(p=>p[1]));
-  const padX=(maxX-minX)*0.08+0.004,padY=(maxY-minY)*0.08+0.004;
+  const padX=(maxX-minX)*0.08+0.0012,padY=(maxY-minY)*0.08+0.0012;
   vb=[minX-padX,minY-padY,(maxX-minX)+2*padX,(maxY-minY)+2*padY];
   const W=vb[2];
   districts.forEach(t=>{
@@ -198,12 +198,20 @@ function renderDistrictMap(mb,arr,title){
    if(!tp.length)return;
    const xs=tp.map(p=>p[0]),ys=tp.map(p=>p[1]);
    const bw=Math.max(...xs)-Math.min(...xs),bh=Math.max(...ys)-Math.min(...ys);
-   let cx=tp.reduce((a,p)=>a+p[0],0)/tp.length,cy=tp.reduce((a,p)=>a+p[1],0)/tp.length;
-   cx=Math.min(Math.max(cx,Math.min(...xs)+bw*0.2),Math.max(...xs)-bw*0.2);
-   cy=Math.min(Math.max(cy,Math.min(...ys)+bh*0.2),Math.max(...ys)-bh*0.2);
+   const bigRing=t.p.filter(r=>r[0]&&r[0][0]<122).sort((a,b)=>b.length-a.length)[0]||t.p[0];
+   const ringPts=bigRing.map(p=>proj(p[0],p[1]));
+   let area2=0,cx=0,cy=0;
+   for(let i=0,j=ringPts.length-1;i<ringPts.length;j=i++){const f=ringPts[j][0]*ringPts[i][1]-ringPts[i][0]*ringPts[j][1];area2+=f;cx+=(ringPts[j][0]+ringPts[i][0])*f;cy+=(ringPts[j][1]+ringPts[i][1])*f;}
+   if(Math.abs(area2)>1e-12){cx/=3*area2;cy/=3*area2;}else{cx=tp.reduce((a,p)=>a+p[0],0)/tp.length;cy=tp.reduce((a,p)=>a+p[1],0)/tp.length;}
+   if(!t.p.some(r=>pointInRing(cx/Math.cos(23.5*Math.PI/180),-cy,r))){
+    let bestPt=null,bestD=1e18;
+    for(let gx=0;gx<=24;gx++)for(let gy=0;gy<=24;gy++){const px=Math.min(...xs)+bw*gx/24,py=Math.min(...ys)+bh*gy/24;
+     if(t.p.some(r=>pointInRing(px/Math.cos(23.5*Math.PI/180),-py,r))){const dd=(px-cx)*(px-cx)+(py-cy)*(py-cy);if(dd<bestD){bestD=dd;bestPt=[px,py];}}}
+    if(bestPt){cx=bestPt[0];cy=bestPt[1];}
+   }
    const name=t.d.replace(/[區鄉鎮市]$/,'');
-   let fs=Math.min(W/30,bw/(name.length*0.95),bh*0.34);
-   if(zoomTown)fs=Math.min(W/26,bw/(name.length*0.95));
+   let fs=Math.min(W/30,vb[3]/10,bw/(name.length*0.95),bh*0.34);
+   if(zoomTown)fs=Math.min(W/26,vb[3]/8,bw/(name.length*0.95),bh*0.3);
    if(fs<W/90)return; // too small to read: skip label, title tooltip still works
    labels+='<text class="dist-label" data-dist="'+escHtml(t.d)+'" x="'+cx+'" y="'+cy+'" font-size="'+fs+'">'+escHtml(name)+'</text>'
      +(cnt?'<text class="dist-count" data-dist="'+escHtml(t.d)+'" x="'+cx+'" y="'+(cy+fs*1.05)+'" font-size="'+(fs*0.78)+'">'+cnt+' 家</text>':'');
@@ -227,7 +235,7 @@ function renderDistrictMap(mb,arr,title){
   }else vb=[0,0,1,1];
   var shownCount=withCoord.length;
  }
- mb.innerHTML='<svg id="district-svg" viewBox="'+vb.join(' ')+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="行政區地圖">'+paths+dots+labels+'</svg>'
+ mb.innerHTML='<svg id="district-svg" style="--map-ar:'+(vb[2]/vb[3])+'" viewBox="'+vb.join(' ')+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="行政區地圖">'+paths+dots+labels+'</svg>'
   +'<div class="map-note">🗺 '+(districts?(mapZoomDist?'已放大 '+escHtml(mapZoomDist)+'，點店家標記看詳情；再點一次該區或按下方按鈕回全縣市。':'點行政區放大該區，區內標記是店家位置（只標有店家的區名）。'):'點店家標記看詳情。')
   +'🟢營業中 🟡30分鐘內打烊 🔴休息中 ⚪時間未知。已標記 '+shownCount+' / '+arr.length+' 家。</div>'
   +(mapZoomDist?'<div style="text-align:center;padding:0 0 12px"><button class="chip" id="map-reset">← 回'+escHtml(city||'')+'全區地圖</button></div>':'')
