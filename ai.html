@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="蔡育愷的個人網站：關於我、興趣、未來目標與 AI 給我的啟發。"><title>AI 給我的啟發｜我的個人網站</title><link rel="stylesheet" href="style.css"></head><body>
+<nav><a href="index.html">首頁</a><a href="about.html">關於我</a><a href="interests.html">興趣</a><a href="goals.html">未來目標</a><a href="ai.html">AI 給我的啟發</a></nav>
+<main><a class="back" href="index.html">← 返回首頁</a>
+<section><h2><span>04</span> 🤖 AI 給我的啟發</h2>
+<p style="line-height:1.9;color:#d7dbe2">這個網站，就是我和 AI 一起完成的。原本我以為做網站要先學會很多程式，真正開始之後才發現，AI 不是替我把事情做完，而是陪我把想法一步一步變成真的：我給方向、給照片、給生活，AI 幫我整理、排版、修正，我們來回討論了很多次，才有了現在這個樣子。</p>
+<div class="cards" style="margin-top:24px">
+<div class="card"><h3>💡 想法比工具重要</h3><p>工具會一直更新，但想做什麼、想呈現什麼，只有自己知道。先有想法，AI 才幫得上忙。</p></div>
+<div class="card"><h3>🔁 來回修正才是進步</h3><p>網站不是一次就完美，而是一次一次改出來的。Progress and perfection，進步的過程本身就是重點。</p></div>
+<div class="card"><h3>🚀 敢開始就贏一半</h3><p>以前覺得做網站很難，開始之後才發現沒想像中可怕。很多事都是這樣，先動手，路就會出現。</p></div>
+</div>
+<p style="line-height:1.9;color:#d7dbe2;margin-top:24px">未來我也會繼續用 AI 學習英文、整理想法、完成更多作品。AI 是工具，也是夥伴；但故事的主角，永遠是自己。</p>
+</section></main><footer>© 2026 蔡育愷 ｜ 使用 GitHub Pages 建立</footer>
+<canvas id="gold-particles"></canvas><script>(function(){var c=document.getElementById('gold-particles'),x=c.getContext('2d'),w,h,ps=[];function rs(){w=c.width=innerWidth;h=c.height=innerHeight}rs();addEventListener('resize',rs);for(var i=0;i<70;i++)ps.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2+0.6,s:Math.random()*0.45+0.12,o:Math.random()*0.55+0.2});(function loop(){x.clearRect(0,0,w,h);ps.forEach(function(p){p.y-=p.s;p.x+=Math.sin(p.y/60)*0.25;if(p.y<-6){p.y=h+6;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle='rgba(233,188,99,'+p.o+')';x.shadowColor='#e9bc63';x.shadowBlur=8;x.fill()});requestAnimationFrame(loop)})()})();</script></body></html>
