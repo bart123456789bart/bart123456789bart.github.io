@@ -139,10 +139,7 @@ function renderList(title,arr){lastTitle=title;lastArr=arr;arr=visible(arr);$('l
  if(!arr.length){$('list').innerHTML='<p class="empty-msg">'+(openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以關掉「只看營業中」看全部。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
  $('list').innerHTML=arr.map(shopCard).join('');}
 function renderSubmodes(){
- const show=!!cat;
- const first=mode==='area'?'<button class="'+(submode==='cat'?'on':'')+'" data-submode="cat">🍽 依食物種類</button>':'<button class="'+(submode==='area'?'on':'')+'" data-submode="area">🗺 依區域</button>';
- $('submodes').innerHTML=show?first+'<button class="'+(submode==='rating'?'on':'')+'" data-submode="rating">⭐ 依評分</button>':'';
- document.querySelectorAll('#submodes button').forEach(b=>b.onclick=()=>{submode=b.dataset.submode;subcat=null;renderSubmodes();renderList(listTitle(),shops());});
+ $('submodes').innerHTML='';
  renderSubcats();
 }
 function listTitle(){return city+'・'+(cat||'全部')+(subcat?'・'+subcat:'');}
@@ -150,8 +147,7 @@ function renderSubcats(){
  const box=$('subcats');
  if(!cat){box.innerHTML='';return;}
  const back='<button class="chip back-chip" id="backbtn">← 返回上一層</button>';
- if(submode==='rating'){box.innerHTML='<div class="subcat-row">'+back+'</div>';}
- else{
+ {
   const arr=baseShops();
   const key=d=>mode==='area'?d.c:(d.dist||'其他區域');
   const keys=[...new Set(arr.map(key))].sort((a,b)=>arr.filter(d=>key(d)===b).length-arr.filter(d=>key(d)===a).length);
