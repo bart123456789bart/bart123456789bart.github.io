@@ -88,12 +88,12 @@
 }
 #subcats{margin:6px 0 2px}.subcat-label{color:#e9bc63;font-weight:700;margin:10px 0 6px}.subcat-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.back-chip{border-color:rgba(233,188,99,.7)!important;color:#e9bc63!important}
 #map-box{margin:14px 0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
-#district-svg{width:100%;height:min(72vh,640px);display:block;background:radial-gradient(circle at 50% 40%,#1a1f2e,#0b0e12 75%)}
+#district-svg{width:100%;height:min(72vh,640px);display:block;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:radial-gradient(circle at 50% 40%,#1a1f2e,#0b0e12 75%)}
 @media(max-width:640px){#district-svg{height:min(62vh,480px)}}
-.dist-path{fill:#171b26;stroke:var(--gold);stroke-width:1.4;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
+.dist-path{fill:#171b26;stroke:var(--gold);stroke-width:1.4;pointer-events:all;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .2s}
 .dist-path:hover{fill:#8a5a1e}.dist-path.on{fill:rgba(233,188,99,.55)}
-.dist-label{fill:var(--gold-l);font-weight:900;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0b0e12;stroke-width:3px;stroke-linejoin:round}
-.dist-count{fill:#fff;font-weight:700;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#0b0e12;stroke-width:3px;stroke-linejoin:round}
+.dist-label{fill:var(--gold-l);font-weight:900;text-anchor:middle;pointer-events:all;cursor:pointer;paint-order:stroke;stroke:#0b0e12;stroke-width:3px;stroke-linejoin:round}
+.dist-count{fill:#fff;font-weight:700;text-anchor:middle;pointer-events:all;cursor:pointer;paint-order:stroke;stroke:#0b0e12;stroke-width:3px;stroke-linejoin:round}
 .shop-dot{stroke:#fff;stroke-width:1.1;vector-effect:non-scaling-stroke;cursor:pointer;opacity:.92}
 .shop-dot.sel{stroke:var(--gold-l);stroke-width:2.6}
 .shop-dot:hover{stroke:var(--gold-l)}
@@ -159,12 +159,12 @@ function setView(m){viewMode=m;$('view-normal').classList.toggle('on',m==='norma
 document.addEventListener('DOMContentLoaded',()=>{const a=$('view-normal'),b=$('view-map');if(a)a.onclick=()=>setView('normal');if(b)b.onclick=()=>setView('map');});
 
 
-let mapZoomDist=null,mapLastKey='';
+let mapZoomDist=null,mapLastKey='',mapShowAll=false,mapShownDots=[];
 function escHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pointInRing(x,y,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];if(((yi>y)!==(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
 function renderDistrictMap(mb,arr,title){
  const key=[city,cat,subcat,mode,openOnly,title,arr.map(d=>d.n).join('|')].join('~');
- if(key!==mapLastKey){mapLastKey=key;
+ if(key!==mapLastKey){mapLastKey=key;mapShowAll=false;
   const ds=[...new Set(arr.map(d=>d.dist).filter(Boolean))];
   mapZoomDist=(ds.length===1&&DISTRICTS[city]&&DISTRICTS[city].some(t=>t.d===ds[0]))?ds[0]:null;
  }
@@ -179,7 +179,7 @@ function renderDistrictMap(mb,arr,title){
  if(districts){
   const zoomTown=mapZoomDist?districts.find(t=>t.d===mapZoomDist):null;
   // viewBox: zoom town, else districts that have shops (plus neighbours via padding); fall back to all
-  let focus=zoomTown?[zoomTown]:districts.filter(t=>arr.some(d=>d.dist===t.d));
+  let focus=zoomTown?[zoomTown]:(mapShowAll?districts:districts.filter(t=>arr.some(d=>d.dist===t.d)));
   if(!focus.length)focus=districts;
   // exclude far offshore islands from framing unless focused
   let pts=focus.flatMap(t=>t.p.flat()).filter(p=>zoomTown||p[0]<122).map(p=>proj(p[0],p[1]));
@@ -193,7 +193,7 @@ function renderDistrictMap(mb,arr,title){
    const dAttr=t.p.map(ring=>'M'+ring.map(p=>{const q=proj(p[0],p[1]);return q[0].toFixed(4)+' '+q[1].toFixed(4);}).join(' L')+' Z').join(' ');
    paths+='<path class="dist-path'+(mapZoomDist===t.d?' on':'')+'" data-dist="'+escHtml(t.d)+'" d="'+dAttr+'"><title>'+escHtml(t.d)+(cnt?'・'+cnt+' 家':'')+'</title></path>';
    if(zoomTown&&zoomTown.d!==t.d)return;
-   if(!zoomTown&&!cnt)return;
+   if(!zoomTown&&!cnt&&!(mapShowAll&&DATA.some(d=>d.city===city&&d.dist===t.d)))return;
    const tp=t.p.flat().filter(p=>p[0]<122).map(p=>proj(p[0],p[1]));
    if(!tp.length)return;
    const xs=tp.map(p=>p[0]),ys=tp.map(p=>p[1]);
@@ -205,11 +205,11 @@ function renderDistrictMap(mb,arr,title){
    let fs=Math.min(W/30,bw/(name.length*0.95),bh*0.34);
    if(zoomTown)fs=Math.min(W/26,bw/(name.length*0.95));
    if(fs<W/90)return; // too small to read: skip label, title tooltip still works
-   labels+='<text class="dist-label" x="'+cx+'" y="'+cy+'" font-size="'+fs+'">'+escHtml(name)+'</text>'
-     +(cnt?'<text class="dist-count" x="'+cx+'" y="'+(cy+fs*1.05)+'" font-size="'+(fs*0.78)+'">'+cnt+' 家</text>':'');
+   labels+='<text class="dist-label" data-dist="'+escHtml(t.d)+'" x="'+cx+'" y="'+cy+'" font-size="'+fs+'">'+escHtml(name)+'</text>'
+     +(cnt?'<text class="dist-count" data-dist="'+escHtml(t.d)+'" x="'+cx+'" y="'+(cy+fs*1.05)+'" font-size="'+(fs*0.78)+'">'+cnt+' 家</text>':'');
   });
   const showDots=zoomTown?withCoord.filter(d=>d.dist===mapZoomDist):withCoord;
-  const r=W/(zoomTown?150:230);
+  const r=W/(zoomTown?90:140);mapShownDots=showDots;
   dots=showDots.map(d=>{const q=proj(d.lng,d.lat);const st=openStatus(d);return '<circle class="shop-dot dot-'+st.k+'" data-shop="'+arr.indexOf(d)+'" cx="'+q[0]+'" cy="'+q[1]+'" r="'+r+'"><title>'+escHtml(d.n)+'</title></circle>';}).join('');
   var shownCount=showDots.length;
  }else{
@@ -222,7 +222,7 @@ function renderDistrictMap(mb,arr,title){
    if(maxX-minX<0.02){minX-=0.01;maxX+=0.01;} if(maxY-minY<0.02){minY-=0.01;maxY+=0.01;}
    if(maxX-minX>1.6){const a=proj(119.4,25.45),b=proj(122.25,21.75);minX=a[0];maxX=b[0];minY=a[1];maxY=b[1];} // all-regions: frame Taiwan, overseas dots listed below
    vb=[minX-(maxX-minX)*0.1,minY-(maxY-minY)*0.1,(maxX-minX)*1.2,(maxY-minY)*1.2];
-   const r=vb[2]/230;
+   const r=vb[2]/140;mapShownDots=withCoord;
    dots=withCoord.map(d=>{const q=proj(d.lng,d.lat);const st=openStatus(d);return '<circle class="shop-dot dot-'+st.k+'" data-shop="'+arr.indexOf(d)+'" cx="'+q[0]+'" cy="'+q[1]+'" r="'+r+'"><title>'+escHtml(d.n)+'</title></circle>';}).join('');
   }else vb=[0,0,1,1];
   var shownCount=withCoord.length;
@@ -233,11 +233,40 @@ function renderDistrictMap(mb,arr,title){
   +(mapZoomDist?'<div style="text-align:center;padding:0 0 12px"><button class="chip" id="map-reset">← 回'+escHtml(city||'')+'全區地圖</button></div>':'')
   +'<div id="map-popup" style="display:none"></div>'
   +(missing.length?'<details class="map-missing"><summary>尚無正確座標、未標記 '+missing.length+' 家（點開看名單，點店名開 Google 地圖）</summary>'+missing.map(d=>'<a target="_blank" rel="noopener" style="color:var(--gold-l);text-decoration:none" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.n+' '+d.city+(d.dist||''))+'">'+escHtml(d.n)+'</a>').join('、')+'</details>':'');
- mb.querySelectorAll('[data-dist]').forEach(el=>el.onclick=()=>{mapZoomDist=(mapZoomDist===el.dataset.dist)?null:el.dataset.dist;renderDistrictMap(mb,arr,title);});
- const rb=$('map-reset');if(rb)rb.onclick=()=>{mapZoomDist=null;renderDistrictMap(mb,arr,title);};
- mb.querySelectorAll('.shop-dot').forEach(el=>el.onclick=ev=>{ev.stopPropagation();mb.querySelectorAll('.shop-dot.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');const d=arr[+el.dataset.shop];const st=openStatus(d);const pop=$('map-popup');pop.style.display='block';
+ const showPopup=d=>{mb.querySelectorAll('.shop-dot.sel').forEach(x=>x.classList.remove('sel'));const dotEl=mb.querySelector('.shop-dot[data-shop="'+arr.indexOf(d)+'"]');if(dotEl)dotEl.classList.add('sel');const st=openStatus(d);const pop=$('map-popup');pop.style.display='block';
   pop.innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.n+' '+d.city+(d.dist||''))+'">'+escHtml(d.n)+'</a>'+(d.r?'　★ '+d.r:'')+'<br>'+escHtml(d.city+(d.dist?'・'+d.dist:'')+'・'+d.c)+'<br>'+st.label+(d.hours?'　'+hoursText(d):'')+'<br><span style="color:var(--muted)">點店名開 Google 地圖導航</span>';
-  pop.scrollIntoView({behavior:'smooth',block:'nearest'});});
+  pop.scrollIntoView({behavior:'smooth',block:'nearest'});};
+ const switchDistrict=dn=>{
+  if(mode==='area'){cat=dn;if(subcat&&!DATA.some(d=>d.city===city&&d.dist===dn&&d.c===subcat))subcat=null;}
+  else if(cat&&DATA.some(d=>d.city===city&&d.dist===dn&&d.c===cat)){subcat=dn;}
+  else{mode='area';cat=dn;subcat=null;}
+  mapZoomDist=dn;mapShowAll=false;mapLastKey='';
+  renderCats();
+  document.querySelectorAll('#cats .chip').forEach(x=>x.classList.toggle('on',(x.dataset.cat||null)===cat));
+  renderList(listTitle(),shops());
+ };
+ const svg=mb.querySelector('#district-svg');
+ if(svg)svg.onclick=ev=>{
+  const el0=ev.target&&ev.target.closest?ev.target.closest('[data-dist]'):null;
+  const dn0=el0?el0.dataset.dist:null;
+  try{
+   const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;
+   const loc=pt.matrixTransform(svg.getScreenCTM().inverse());
+   const sc=Math.min(svg.clientWidth/vb[2],svg.clientHeight/vb[3]);
+   let best=null,bd=1e18;
+   mapShownDots.forEach(d=>{const q=proj(d.lng,d.lat);const dd=Math.hypot((q[0]-loc.x)*sc,(q[1]-loc.y)*sc);if(dd<bd){bd=dd;best=d;}});
+   // small districts can be narrower than the dot tap radius: if the tapped district
+   // differs from the nearest dot's district, the district click wins unless very close
+   const isLabel=ev.target&&ev.target.classList&&(ev.target.classList.contains('dist-label')||ev.target.classList.contains('dist-count'));const tapR=mapZoomDist?14:6;if(best&&!isLabel&&bd<=tapR&&(!dn0||best.dist===dn0||bd<=8)){showPopup(best);return;}
+  }catch(e){}
+  const el=el0;
+  if(!el)return;
+  const dn=el.dataset.dist;
+  if(districts&&!arr.some(d=>d.dist===dn)&&DATA.some(d=>d.city===city&&d.dist===dn)){switchDistrict(dn);return;}
+  if(mapZoomDist===dn){mapZoomDist=null;mapShowAll=true;}else{mapZoomDist=dn;mapShowAll=false;}
+  renderDistrictMap(mb,arr,title);
+ };
+ const rb=$('map-reset');if(rb)rb.onclick=()=>{mapZoomDist=null;mapShowAll=true;renderDistrictMap(mb,arr,title);};
 }
 function renderList(title,arr){lastTitle=title;lastArr=arr;arr=visible(arr);
 const vt=$('view-toggle');if(vt)vt.style.display=arr.length?'flex':'none';
