@@ -138,7 +138,7 @@ function openStatus(d){
   for(const[a,b]of d.hours){
    let st=off*1440+mins(a),en=off*1440+mins(b);
    if(mins(b)<=mins(a))en+=1440;
-   if(m>=st&&m<en)return en-m<=30?{k:'soon',label:'🟡 即將休息'}:{k:'open',label:'🟢 營業中'};
+   if(m>=st&&m<en)return en-m<=30?{k:'soon',label:'🟡 30分鐘內打烊'}:{k:'open',label:'🟢 營業中'};
   }
  }
  return{k:'closed',label:'🔴 休息中'};
@@ -146,7 +146,7 @@ function openStatus(d){
 function hoursText(d){if(!d.hours)return'';const wk=['日','一','二','三','四','五','六'];return d.hours.map(h=>h[0]+'–'+h[1]).join('、')+(d.closed&&d.closed.length?'（週'+d.closed.map(x=>wk[x]).join('、')+'公休）':'');}
 function visible(arr){return openOnly?arr.filter(d=>['open','soon'].includes(openStatus(d).k)):arr;}
 function tickNow(){const n=new Date();document.getElementById('nowtime').textContent='現在時間 '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
-tickNow();setInterval(()=>{tickNow();if((openOnly||randomMode)&&lastArr){if(randomMode&&!randomFallback&&randomShop&&!['open','soon'].includes(openStatus(randomShop).k))pickRandomShop();renderList(lastTitle,lastArr);}},60000);
+tickNow();setInterval(()=>{tickNow();if((openOnly||randomMode||viewMode==='map')&&lastArr){if(randomMode&&!randomFallback&&randomShop&&!['open','soon'].includes(openStatus(randomShop).k))pickRandomShop();renderList(lastTitle,lastArr);}},60000);
 function syncOpenUI(){const b=document.getElementById('openonly');if(b)b.classList.toggle('on',openOnly);const o=$('list-open'),r=$('list-rating');if(o)o.classList.toggle('on',listMode==='open');if(r)r.classList.toggle('on',listMode==='rating');}
 function setListMode(m){if(randomMode){randomMode=false;randomShop=null;renderSubcats();}listMode=m;openOnly=(m==='open');syncOpenUI();if(lastArr)renderList(lastTitle,lastArr);}
 document.getElementById('openonly').onclick=function(){setListMode(openOnly?'rating':'open');};
@@ -193,10 +193,10 @@ function renderGoogleMap(mb,arr,title){
   label=city+'・'+district;
   center=medianCoord(DATA.filter(d=>d.city===city&&(d.dist||'其他區域')===district));
   if(!center)center=medianCoord(DATA.filter(d=>d.city===city));
-  zoom=center&&center.spread<0.008?15:14;
+  zoom=13; // 最多縮小到該區+周圍一圈（z=13）；Google嵌入無法完全鎖定使用者再縮小
   fallbackQuery=city+' '+district+(food?' '+food:' 美食');
  }else if(district&&district!=='其他區域'){
-  label=district;center=medianCoord(arr);zoom=center&&center.spread<0.008?15:14;fallbackQuery=district+(food?' '+food:' 美食');
+  label=district;center=medianCoord(arr);zoom=13;fallbackQuery=district+(food?' '+food:' 美食');
  }else if(city&&city!=='全部地區'){
   label=city;center=medianCoord(DATA.filter(d=>d.city===city));zoom=12;fallbackQuery=city+(food?' '+food:' 美食');
  }else{
@@ -207,11 +207,11 @@ function renderGoogleMap(mb,arr,title){
   const ll=center.lat.toFixed(6)+','+center.lng.toFixed(6);
   embed='https://www.google.com/maps?q='+ll+'&z='+zoom+'&output=embed';
   open='https://www.google.com/maps/@?api=1&map_action=map&center='+ll+'&zoom='+zoom;
-  note='🗺 已鎖定「'+escHtml(label)+'」的地圖中心（依該區收藏店家座標中位數定位，不會跳到別區）；下方卡片共 <span id="map-count">'+arr.length+'</span> 家，是你的收藏清單，點店名開 Google 地圖確認確切位置與營業時間。';
+  note='🗺 已鎖定「'+escHtml(label)+'」的地圖中心，範圍最多到該區加周圍一圈（z=13；Google 地圖嵌入無法完全鎖定再縮小）。下方卡片共 <span id="map-count">'+arr.length+'</span> 家全部列出（有沒有營業都顯示），每家備注營業狀態：🟢 營業中　🟡 30分鐘內打烊　🔴 休息中　⚪ 營業時間未知。點店名開 Google 地圖確認確切位置與營業時間。';
  }else{
   embed='https://www.google.com/maps?q='+encodeURIComponent(fallbackQuery)+'&z='+zoom+'&output=embed';
   open='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(fallbackQuery);
-  note='🗺 Google 地圖「'+escHtml(label)+'」（此範圍尚無座標資料，以名稱定位）；下方卡片共 <span id="map-count">'+arr.length+'</span> 家，是你的收藏清單，點店名開 Google 地圖確認確切位置與營業時間。';
+  note='🗺 Google 地圖「'+escHtml(label)+'」（此範圍尚無座標資料，以名稱定位）；下方卡片共 <span id="map-count">'+arr.length+'</span> 家全部列出（有沒有營業都顯示），每家備注營業狀態：🟢 營業中　🟡 30分鐘內打烊　🔴 休息中　⚪ 營業時間未知。點店名開 Google 地圖確認確切位置與營業時間。';
  }
  const key=embed;
  mb.style.display='block';
@@ -226,7 +226,7 @@ function renderGoogleMap(mb,arr,title){
 function renderList(title,arr){lastTitle=title;lastArr=arr;
 const base=[...arr].sort((a,b)=>((b.r==null?-1:b.r)-(a.r==null?-1:a.r)));
 const openArr=base.filter(d=>['open','soon'].includes(openStatus(d).k));
-arr=openOnly?openArr:base;
+arr=(viewMode==='map')?base:(openOnly?openArr:base); // 地圖顯示：有沒有營業全部列出並備注狀態，不篩掉休息中
 const vt=$('view-toggle');if(vt)vt.style.display=base.length?'flex':'none';
 const lt=$('list-mode-toggle');
 if(lt){lt.style.display=(viewMode==='normal'&&base.length&&!randomMode)?'flex':'none';
@@ -244,7 +244,7 @@ if(randomMode){$('list-title').textContent=title+'・'+(randomKind==='type'?'�
  else{$('list').innerHTML='<p class="empty-msg">目前'+(randomKind==='type'?'這個區域的這類食物':'這個區域')+'沒有查證到正在營業、且評分3.0以上的店（休息中、營業時間未知與評分未達3.0的店不會抽選）。可以換一個區域或食物種類，或改抽全部評分3.0以上的店。</p><div class="reroll-row"><button class="chip" id="random-all">⭐ 改抽全部評價</button></div>';
   const ra=$('random-all');if(ra)ra.onclick=()=>{randomFallback=true;pickRandomShop();renderList(lastTitle,lastArr);};}
  return;}
-$('list-title').textContent=title+(openOnly?'（營業中 '+arr.length+' 家）':'（評價高到低 '+arr.length+' 家）');
+$('list-title').textContent=title+(viewMode==='map'?'（全部 '+arr.length+' 家，含休息中，依評價高到低）':openOnly?'（營業中 '+arr.length+' 家）':'（評價高到低 '+arr.length+' 家）');
  if(!arr.length){$('list').innerHTML='<p class="empty-msg">'+(openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以切到「評價」看全部店家。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
  $('list').innerHTML=arr.map(shopCard).join('');}
 function renderSubmodes(){
