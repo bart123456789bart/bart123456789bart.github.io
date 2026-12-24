@@ -172,32 +172,56 @@ document.addEventListener('DOMContentLoaded',()=>{const a=$('view-normal'),b=$('
 let googleMapKey='';
 function escHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function cleanFoodType(c){return c?String(c).replace(/^[^0-9A-Za-z\u3400-\u9fff]+/,'').trim():'';}
+function medianCoord(list){
+ const pts=(list||[]).filter(d=>isFinite(d.lat)&&isFinite(d.lng));
+ if(!pts.length)return null;
+ const med=a=>{a.sort((x,y)=>x-y);const m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2;};
+ const q=(a,f)=>a[Math.min(a.length-1,Math.max(0,Math.floor(a.length*f)))];
+ const lats=pts.map(d=>d.lat).sort((a,b)=>a-b),lngs=pts.map(d=>d.lng).sort((a,b)=>a-b);
+ return{lat:med([...lats]),lng:med([...lngs]),spread:Math.max(q(lats,.75)-q(lats,.25),q(lngs,.75)-q(lngs,.25)),n:pts.length};
+}
 function renderGoogleMap(mb,arr,title){
- let query='',zoom=14;
  const searchMatch=title?String(title).match(/^搜尋「(.+)」$/):null;
- if(searchMatch){query=searchMatch[1]+' 美食';zoom=13;}
- else{
-  const district=mode==='area'?cat:subcat;
-  const type=mode==='area'?subcat:cat;
-  const food=cleanFoodType(type);
-  const parts=[];
-  if(city&&city!=='全部地區')parts.push(city);else parts.push('台灣');
-  if(district&&district!=='其他區域')parts.push(district);
-  if(food)parts.push(food);else parts.push('美食');
-  query=parts.join(' ');
-  zoom=(district&&district!=='其他區域')?14:((city&&city!=='全部地區')?(food?13:12):8);
+ const district=mode==='area'?cat:subcat;
+ const type=mode==='area'?subcat:cat;
+ const food=cleanFoodType(type);
+ let center=null,zoom=14,label='',fallbackQuery='';
+ if(searchMatch){
+  label='搜尋「'+searchMatch[1]+'」';center=medianCoord(arr);zoom=13;fallbackQuery=searchMatch[1]+' 美食';
+ }else if(district&&district!=='其他區域'&&city&&city!=='全部地區'){
+  // 鎖定選定區：用該區全部收藏店家座標中位數定位，換食物種類中心不變、不跳別區
+  label=city+'・'+district;
+  center=medianCoord(DATA.filter(d=>d.city===city&&(d.dist||'其他區域')===district));
+  if(!center)center=medianCoord(DATA.filter(d=>d.city===city));
+  zoom=center&&center.spread<0.008?15:14;
+  fallbackQuery=city+' '+district+(food?' '+food:' 美食');
+ }else if(district&&district!=='其他區域'){
+  label=district;center=medianCoord(arr);zoom=center&&center.spread<0.008?15:14;fallbackQuery=district+(food?' '+food:' 美食');
+ }else if(city&&city!=='全部地區'){
+  label=city;center=medianCoord(DATA.filter(d=>d.city===city));zoom=12;fallbackQuery=city+(food?' '+food:' 美食');
+ }else{
+  label='台灣';center={lat:23.7,lng:120.9,spread:1,n:0};zoom=8;fallbackQuery='台灣 '+(food||'美食');
  }
- const key=query+'|'+zoom;
+ let embed,open,note;
+ if(center){
+  const ll=center.lat.toFixed(6)+','+center.lng.toFixed(6);
+  embed='https://www.google.com/maps?q='+ll+'&z='+zoom+'&output=embed';
+  open='https://www.google.com/maps/@?api=1&map_action=map&center='+ll+'&zoom='+zoom;
+  note='🗺 已鎖定「'+escHtml(label)+'」的地圖中心（依該區收藏店家座標中位數定位，不會跳到別區）；下方卡片共 <span id="map-count">'+arr.length+'</span> 家，是你的收藏清單，點店名開 Google 地圖確認確切位置與營業時間。';
+ }else{
+  embed='https://www.google.com/maps?q='+encodeURIComponent(fallbackQuery)+'&z='+zoom+'&output=embed';
+  open='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(fallbackQuery);
+  note='🗺 Google 地圖「'+escHtml(label)+'」（此範圍尚無座標資料，以名稱定位）；下方卡片共 <span id="map-count">'+arr.length+'</span> 家，是你的收藏清單，點店名開 Google 地圖確認確切位置與營業時間。';
+ }
+ const key=embed;
  mb.style.display='block';
  if(googleMapKey===key&&mb.querySelector('#google-map-frame')){
   const c=mb.querySelector('#map-count');if(c)c.textContent=arr.length;
   return;
  }
  googleMapKey=key;
- const embed='https://www.google.com/maps?q='+encodeURIComponent(query)+'&z='+zoom+'&output=embed';
- const open='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
- mb.innerHTML='<iframe id="google-map-frame" title="Google 地圖：'+escHtml(query)+'" src="'+embed+'" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>'
-  +'<div class="map-note">🗺 Google 地圖搜尋「'+escHtml(query)+'」，放大可看店家分布與街道位置；下方卡片共 <span id="map-count">'+arr.length+'</span> 家，是你的收藏清單，點店名開 Google 地圖確認確切位置與營業時間。 <a class="map-open-link" target="_blank" rel="noopener" href="'+open+'">在 Google 地圖開啟 ↗</a></div>';
+ mb.innerHTML='<iframe id="google-map-frame" title="Google 地圖：'+escHtml(label)+'" src="'+embed+'" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>'
+  +'<div class="map-note">'+note+' <a class="map-open-link" target="_blank" rel="noopener" href="'+open+'">在 Google 地圖開啟 ↗</a></div>';
 }
 function renderList(title,arr){lastTitle=title;lastArr=arr;
 const base=[...arr].sort((a,b)=>((b.r==null?-1:b.r)-(a.r==null?-1:a.r)));
