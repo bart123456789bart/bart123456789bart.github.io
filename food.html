@@ -117,6 +117,8 @@
 #map-box .map-note b{color:var(--gold-l)}
 /* Leaflet 黑金化 */
 .leaflet-container{background:#0b0e12;outline:none}
+/* OSM 標準圖磚（免費免 key）以濾鏡做黑金暗色，街道/路名保留 */
+.leaflet-tile-pane{filter:invert(92%) hue-rotate(185deg) brightness(1.0) contrast(.94) saturate(.62) sepia(.16)}
 .leaflet-control-zoom{border:1px solid rgba(233,188,99,.55)!important;border-radius:12px!important;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.45)!important}
 .leaflet-control-zoom a{background:rgba(11,14,18,.92)!important;color:var(--gold-l)!important;border:0!important;width:38px!important;height:38px!important;line-height:38px!important;font-size:19px!important}
 .leaflet-control-zoom a:hover{background:#241c10!important}
@@ -140,8 +142,8 @@
 .pop-btn.ghost{background:transparent;border:1px solid rgba(233,188,99,.6);color:var(--gold-l)!important}
 /* 收藏店家標記：狀態色圖釘 + 種類圖示 */
 .shop-pin-wrap{background:none;border:0}
-.shop-pin{position:relative;width:34px;height:34px;border-radius:50% 50% 50% 5px;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 7px 16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;transition:transform .15s}
-.shop-pin span{transform:rotate(45deg);font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.shop-pin{position:relative;width:24px;height:24px;border-radius:50% 50% 50% 5px;transform:rotate(-45deg);border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.shop-pin span{transform:rotate(45deg);font-size:11px;line-height:1;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
 .shop-pin.pin-open{background:linear-gradient(145deg,#4ade80,#15803d)}
 .shop-pin.pin-soon{background:linear-gradient(145deg,#fde047,#ca8a04)}
 .shop-pin.pin-closed{background:linear-gradient(145deg,#f87171,#b91c1c)}
@@ -304,7 +306,7 @@ function mapScope(arr,title){
 }
 function pinIcon(d){
  const st=openStatus(d);
- return L.divIcon({className:'shop-pin-wrap',iconSize:[34,34],iconAnchor:[17,31],popupAnchor:[0,-29],
+ return L.divIcon({className:'shop-pin-wrap',iconSize:[24,24],iconAnchor:[12,22],popupAnchor:[0,-20],
   html:'<div class="shop-pin pin-'+st.k+(selectedShopId===d._id?' selected':'')+'"><span>'+catEmoji(d.c)+'</span></div>'});
 }
 function popupHtml(d){
@@ -329,7 +331,7 @@ function refreshMarkerStyles(){
  markerById.forEach((mk,id)=>{
   const d=mk._shop,st=openStatus(d);
   if(mk._usePins){if(mk._statusK!==st.k||mk._selected!==(selectedShopId===id)){mk.setIcon(pinIcon(d));}}
-  else{mk.setStyle({fillColor:STATUS_COLOR[st.k],color:selectedShopId===id?'#ffd98a':'#ffffff',weight:selectedShopId===id?3:2,radius:selectedShopId===id?10:7});}
+  else{mk.setStyle({fillColor:STATUS_COLOR[st.k],color:selectedShopId===id?'#ffd98a':'#ffffff',weight:selectedShopId===id?3:2,radius:selectedShopId===id?8:5.5});}
   if(mk._statusK!==st.k)mk.setPopupContent(popupHtml(d));
   mk._statusK=st.k;mk._selected=(selectedShopId===id);
  });
@@ -424,20 +426,13 @@ function renderSavedMap(mb,arr,title){
    tapTolerance:18,maxBoundsViscosity:1.0,worldCopyJump:false,
    minZoom:scope.minZoom,maxZoom:18
   });
-  const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{
-   subdomains:'abcd',maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+   maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
   });
   let tileErrors=0;
   const hideLoading=()=>{const el=mb.querySelector('#map-loading');if(el)el.classList.add('hide');};
   tiles.on('load',hideLoading);
-  tiles.on('tileerror',()=>{
-   tileErrors++;
-   if(tileErrors>6&&!tileFallbackDone){
-    tileFallbackDone=true;
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(leafletMap);
-    hideLoading();
-   }
-  });
+  tiles.on('tileerror',()=>{tileErrors++;if(tileErrors>6)hideLoading();});
   tiles.addTo(leafletMap);
   setTimeout(hideLoading,4500);
   L.control.zoom({position:'bottomright'}).addTo(leafletMap);
@@ -455,7 +450,7 @@ function renderSavedMap(mb,arr,title){
    if(usePins){
     mk=L.marker([d.lat,d.lng],{icon:pinIcon(d),title:d.n,riseOnHover:true});
    }else{
-    mk=L.circleMarker([d.lat,d.lng],{renderer:canvasRenderer,radius:7,color:'#ffffff',weight:2,fillColor:STATUS_COLOR[st.k],fillOpacity:.95});
+    mk=L.circleMarker([d.lat,d.lng],{renderer:canvasRenderer,radius:5.5,color:'#ffffff',weight:1.5,fillColor:STATUS_COLOR[st.k],fillOpacity:.95});
    }
    mk._shop=d;mk._usePins=usePins;mk._statusK=st.k;mk._selected=(selectedShopId===d._id);
    mk.bindPopup(popupHtml(d),{className:'shop-popup',maxWidth:308,minWidth:232,closeButton:true,autoPanPadding:[24,24]});
