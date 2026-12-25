@@ -227,7 +227,7 @@ DATA.forEach((d,i)=>d._id=i);
 let city=null,cat=null,subcat=null,mode='cat',submode='area';
 const $=id=>document.getElementById(id);
 let openOnly=false,lastTitle='',lastArr=null,listMode='rating';
-let userPos=null,nearbyMode=false,nearbyPlace=null;
+let userPos=null,nearbyMode=false,nearbyPlace=null,nearbyReq=0;
 function dayHours(d,dd){if(d.hoursByDay)return d.hoursByDay[dd]||null;if(d.closed&&d.closed.includes(dd))return null;return d.hours||null;}
 const _tzFmt={};
 function zonedNow(city){
@@ -507,7 +507,7 @@ function renderSavedMap(mb,arr,title){
    if(userPos.accuracy&&userPos.accuracy>30)L.circle([userPos.lat,userPos.lng],{radius:Math.min(userPos.accuracy,3000),color:'#38bdf8',weight:1,fillColor:'#38bdf8',fillOpacity:.12}).addTo(userLayer);
    L.marker([userPos.lat,userPos.lng],{icon:L.divIcon({className:'user-loc-wrap',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="user-loc"></div>'}),title:'你的目前位置',zIndexOffset:1000}).bindPopup('📍 你在這裡').addTo(userLayer);
  }}
- const key=scope.kind+'|'+scope.label+'|'+arr.map(d=>d._id).join(',');
+ const key=scope.kind+'|'+scope.label+'|'+(scope.kind==='nearby'&&userPos?userPos.lat.toFixed(6)+','+userPos.lng.toFixed(6)+'|':'')+arr.map(d=>d._id).join(',');
  if(savedMapKey!==key){
   savedMapKey=key;currentMapScope=scope;
   markerLayer.clearLayers();markerById.clear();
@@ -591,21 +591,24 @@ function nearbyFail(msg){
  const st=$('nearby-status'),btn=$('nearby-btn');
  if(btn){btn.disabled=false;btn.textContent='📍 我在附近';}
  if(st){st.className='err';st.textContent=msg+'請手動點下方台灣地圖選縣市，再選區域找店。';}
+ if(nearbyMode){nearbyMode=false;nearbyPlace=null;userPos=null;if(lastArr&&lastTitle)renderList(lastTitle.replace(/^📍 我在附近・/,''),lastArr);}
 }
 function goNearby(){
  const btn=$('nearby-btn'),st=$('nearby-status');
+ const req=++nearbyReq; // 每次點都重新定位；只有最新一次點擊的結果生效
  if(!navigator.geolocation){nearbyFail('這個瀏覽器不支援定位。');return;}
- btn.disabled=true;btn.textContent='📍 定位中…';
- if(st){st.className='';st.textContent='正在取得你的位置，請允許定位…';}
+ btn.disabled=true;btn.textContent='📍 定位中…重新取得最新位置';
+ if(st){st.className='';st.textContent='正在重新取得你現在的位置（不使用上次定位），請允許定位…';}
  navigator.geolocation.getCurrentPosition(pos=>{
-  userPos={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy||null};
+  if(req!==nearbyReq)return; // 已有更新的一次點擊，舊結果不採用
+  userPos={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy||null,at:pos.timestamp||Date.now()};
   // 以最近的收藏店判定所在縣市區（離線判定，不把位置送到外部服務）
   let nearest=null,nearestD=Infinity;
   DATA.forEach(d=>{if(!hasCoord(d))return;const m=distMeters(userPos.lat,userPos.lng,d.lat,d.lng);if(m<nearestD){nearestD=m;nearest=d;}});
   btn.disabled=false;
   if(!nearest){nearbyFail('附近查不到收藏店家。');return;}
   nearbyPlace={city:nearest.city,dist:nearest.dist||'其他區域'};
-  nearbyMode=true;randomMode=false;randomShop=null;
+  nearbyMode=true;randomMode=false;randomShop=null;selectedShopId=null;
   const qEl=$('q');if(qEl)qEl.value='';
   city=nearbyPlace.city;mode='area';cat=nearbyPlace.dist;subcat=null;submode='cat';
   document.querySelectorAll('.county-path,.chip[data-city]').forEach(b=>b.classList.toggle('on',b.dataset.city===city));
@@ -614,15 +617,17 @@ function goNearby(){
   renderCats();
   document.querySelectorAll('#cats .chip').forEach(x=>x.classList.toggle('on',x.dataset.cat===cat));
   renderSubcats();
-  btn.textContent='📍 我在附近・'+city+nearbyPlace.dist+'（重新定位）';
-  if(st){st.className='';st.textContent='你現在在'+city+'・'+nearbyPlace.dist+'附近（最近的收藏店「'+nearest.n+'」'+distText(nearestD)+'），下方依距離近到遠排，可切「營業中」只看現在有開的。'
+  btn.textContent='📍 我在附近・'+city+nearbyPlace.dist+'（點我重新定位）';
+  const atText=new Date(userPos.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  if(st){st.className='';st.textContent='已用 '+atText+' 的最新定位刷新：你現在在'+city+'・'+nearbyPlace.dist+'附近（最近的收藏店「'+nearest.n+'」'+distText(nearestD)+'），下方依距離近到遠排，可切「營業中」只看現在有開的。再點一次會重新定位。'
    +(userPos.accuracy&&userPos.accuracy>1000?'定位誤差約 '+Math.round(userPos.accuracy)+' 公尺，區判定可能不準。':'')
    +(nearestD>30000?'最近的收藏店距離較遠，你可能不在收藏範圍內。':'');}
   renderList('📍 我在附近・'+city+'・'+nearbyPlace.dist,arr);
   $('list-title').scrollIntoView({behavior:'smooth',block:'start'});
  },err=>{
-  nearbyFail(err&&err.code===1?'你拒絕了定位，沒辦法自動找附近的店。':'定位失敗，沒辦法自動找附近的店。');
- },{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+  if(req!==nearbyReq)return;
+  nearbyFail(err&&err.code===1?'你拒絕了定位，沒辦法自動找附近的店。':err&&err.code===3?'定位逾時，沒辦法自動找附近的店。':'定位失敗，沒辦法自動找附近的店。');
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
 }
 const nearbyBtn=$('nearby-btn');if(nearbyBtn)nearbyBtn.onclick=goNearby;
 function pickCity(c){nearbyMode=false;randomMode=false;randomShop=null;const qEl=$('q');if(qEl)qEl.value='';city=c;cat=null;subcat=null;submode=mode==='area'?'cat':'area';
