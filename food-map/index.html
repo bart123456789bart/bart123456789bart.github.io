@@ -595,7 +595,7 @@ if(randomMode){$('list').classList.remove('map-mode');$('list-title').textConten
   const re=$('random-exit');if(re)re.onclick=()=>{randomMode=false;randomShop=null;renderSubcats();renderList(listTitle(),shops());};}
  return;}
 $('list-title').textContent=title+(nearbyMode?(viewMode==='map'?'（全部 '+arr.length+' 家，含休息中，依距離近到遠）':openOnly?'（營業中 '+arr.length+' 家，依距離近到遠）':'（依距離近到遠 '+arr.length+' 家）'):(viewMode==='map'?'（全部 '+arr.length+' 家，含休息中，依評價高到低）':openOnly?'（營業中 '+arr.length+' 家）':'（評價高到低 '+arr.length+' 家）'));
- if(!arr.length){$('list').classList.remove('map-mode');$('list').innerHTML='<p class="empty-msg">'+(openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以切到「評價」看全部店家。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
+ if(!arr.length){$('list').classList.remove('map-mode');$('list').innerHTML='<p class="empty-msg">'+(title.startsWith('搜尋')?'雷達掃描完畢：該區域為美食荒漠。建議立刻擴大作戰半徑，或改吃超商緊急口糧。':openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以切到「評價」看全部店家。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
  $('list').innerHTML=arr.map(shopCard).join('');bindCardLinkage();markSelectedCard();}
 function renderSubmodes(){
  $('submodes').innerHTML='';
