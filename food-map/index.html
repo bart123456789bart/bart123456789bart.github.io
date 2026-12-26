@@ -235,7 +235,7 @@
 <div id="modes" class="segmented"></div><div id="cats"></div>
 <div id="submodes" class="segmented"></div><div id="subcats"></div>
 <div id="view-toggle" class="segmented" style="display:none"><button id="view-normal" class="on">📋 正常顯示</button><button id="view-map">🗺 地圖顯示</button></div>
-<div id="list-mode-toggle" class="segmented sub" style="display:none"><button id="list-open">🟢 營業中</button><button id="list-rating" class="on">⭐ 評價</button></div>
+<div id="list-mode-toggle" class="segmented sub" style="display:none"><button id="list-open" class="on">🟢 營業中</button><button id="list-rating">⭐ 評價</button></div>
 <div id="pick-one-row" style="display:none"><button class="chip random-chip" id="pick-one">🎲 幫我選一家店</button></div>
 <div id="map-box" style="display:none"></div>
 <h3 id="list-title"></h3>
@@ -249,7 +249,7 @@ const DATA = [{"n":"陳氏肉粿","r":4.6,"c":"🍢 小吃類","city":"台南","
 DATA.forEach((d,i)=>d._id=i);
 let city=null,cat=null,subcat=null,mode='area',submode='cat';
 const $=id=>document.getElementById(id);
-let openOnly=false,lastTitle='',lastArr=null,listMode='rating';
+let openOnly=true,lastTitle='',lastArr=null,listMode='open';
 let userPos=null,nearbyMode=false,nearbyPlace=null,nearbyReq=0;
 function dayHours(d,dd){if(d.hoursByDay)return d.hoursByDay[dd]||null;if(d.closed&&d.closed.includes(dd))return null;return d.hours||null;}
 const _tzFmt={};
@@ -595,7 +595,7 @@ if(randomMode){$('list').classList.remove('map-mode');$('list-title').textConten
   const re=$('random-exit');if(re)re.onclick=()=>{randomMode=false;randomShop=null;renderSubcats();renderList(listTitle(),shops());};}
  return;}
 $('list-title').textContent=title+(nearbyMode?(viewMode==='map'?'（全部 '+arr.length+' 家，含休息中，依距離近到遠）':openOnly?'（營業中 '+arr.length+' 家，依距離近到遠）':'（依距離近到遠 '+arr.length+' 家）'):(viewMode==='map'?'（全部 '+arr.length+' 家，含休息中，依評價高到低）':openOnly?'（營業中 '+arr.length+' 家）':'（評價高到低 '+arr.length+' 家）'));
- if(!arr.length){$('list').classList.remove('map-mode');$('list').innerHTML='<p class="empty-msg">'+(title.startsWith('搜尋')?'雷達掃描完畢：該區域為美食荒漠。建議立刻擴大作戰半徑，或改吃超商緊急口糧。':openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以切到「評價」看全部店家。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
+ if(!arr.length){$('list').classList.remove('map-mode');$('list').innerHTML='<p class="empty-msg">'+((title.startsWith('搜尋')&&!base.length)?'雷達掃描完畢：該區域為美食荒漠。建議立刻擴大作戰半徑，或改吃超商緊急口糧。':openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以切到「評價」看全部店家。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
  $('list').innerHTML=arr.map(shopCard).join('');bindCardLinkage();markSelectedCard();}
 function scrollNext(id){requestAnimationFrame(()=>{const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});});}
 function renderSubmodes(){
@@ -663,7 +663,7 @@ function goNearby(){
   renderSubcats();
   btn.textContent='📍 啟動雷達・'+city+nearbyPlace.dist+'（點我重新定位）';
   const atText=new Date(userPos.at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
-  if(st){st.className='';st.textContent='已用 '+atText+' 的最新定位刷新：你現在在'+city+'・'+nearbyPlace.dist+'附近（最近的收藏店「'+nearest.n+'」'+distText(nearestD)+'），下方依距離近到遠排，可切「營業中」只看現在有開的。再點一次會重新定位。'
+  if(st){st.className='';st.textContent='已用 '+atText+' 的最新定位刷新：你現在在'+city+'・'+nearbyPlace.dist+'附近（最近的收藏店「'+nearest.n+'」'+distText(nearestD)+'），下方依距離近到遠排，可切換「營業中／評價」。再點一次會重新定位。'
    +(userPos.accuracy&&userPos.accuracy>1000?'定位誤差約 '+Math.round(userPos.accuracy)+' 公尺，區判定可能不準。':'')
    +(nearestD>30000?'最近的收藏店距離較遠，你可能不在收藏範圍內。':'');}
   renderList('📍 啟動雷達・'+city+'・'+nearbyPlace.dist,arr);
