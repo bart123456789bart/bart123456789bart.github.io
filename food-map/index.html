@@ -12,6 +12,7 @@
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:var(--panel);margin-bottom:6px}
 .toolbar .legend{flex-basis:100%;color:var(--muted);font-size:13px;line-height:1.7}
 #nowtime{color:var(--ink);font-size:14px;font-weight:700}
+#data-updated{flex-basis:100%;color:var(--gold-l);font-size:13px;font-weight:800;line-height:1.7}
 /* 統一按鈕：分類 chip */
 .chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid rgba(233,188,99,.55);background:rgba(16,19,28,.88);color:var(--gold-l);font-weight:800;font-size:15px;cursor:pointer;transition:background .15s,color .15s,transform .15s}
 .chip:hover{border-color:var(--gold-l)}
@@ -92,7 +93,6 @@
 .random-result .r-note{color:var(--muted);font-size:13.5px;margin-top:16px;line-height:1.7}
 .random-result .r-note a{color:#7dd3fc;text-decoration:none}
 .pop-sig{margin-top:8px;padding:8px 10px;border-radius:11px;background:rgba(233,188,99,.10);border:1px solid rgba(233,188,99,.25);color:#ffe9b8;font-weight:800;line-height:1.6;overflow-wrap:anywhere}
-#data-updated{flex-basis:100%;color:var(--gold-l);font-size:13px;font-weight:800;line-height:1.7}
 @media(max-width:640px){.sig{padding:9px 10px;gap:8px}.random-result{padding:24px 16px}.random-result .r-name{font-size:25px}}
 .shop-status{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:2px;padding-top:8px;border-top:1px dashed rgba(233,188,99,.22)}
 .status{font-size:13px;font-weight:900;white-space:nowrap}
@@ -289,7 +289,7 @@ function hoursText(d){const wk=['日','一','二','三','四','五','六'];
  if(!d.hours)return'';return d.hours.map(h=>h[0]+'–'+h[1]).join('、')+(d.closed&&d.closed.length?'（週'+d.closed.map(x=>wk[x]).join('、')+'公休）':'');}
 function visible(arr){return openOnly?arr.filter(d=>['open','soon'].includes(openStatus(d).k)):arr;}
 function tickNow(){const zn=zonedNow('台灣');document.getElementById('nowtime').textContent='台灣現在時間 '+String(Math.floor(zn.m/60)).padStart(2,'0')+':'+String(zn.m%60).padStart(2,'0');
- const du=document.getElementById('data-updated');if(du)du.textContent='資料最後更新：'+DATA_UPDATED+'（Asia/Taipei）・營業燈號每次開啟與每分鐘依當下時間即時重算；營業時間與招牌菜每日自動查證更新，出發前仍以 Google 地圖／店家最新公告為準。';}
+ const du=document.getElementById('data-updated');if(du)du.textContent='資料最後更新：'+DATA_UPDATED+'（Asia/Taipei）';}
 function refreshNow(){tickNow();if(lastArr){if(randomMode&&randomShop&&!['open','soon'].includes(openStatus(randomShop).k))pickRandomShop();renderList(lastTitle,lastArr);}}
 window.addEventListener('pageshow',refreshNow);
 window.addEventListener('focus',refreshNow);
