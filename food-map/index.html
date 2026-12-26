@@ -1,8 +1,9 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="餓了？地圖比你還懂你。"><title>美食地圖</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="任務目標：在胃袋發出警報前，以最短路徑抵達最近的高熱量據點。已知風險：褲頭可能變緊、錢包可能變瘦。核准狀態：准許執行，祝你好運。"><title>地表存活指南</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ===== 美食地圖排版整理：統一間距 / 按鈕 / 卡片層級 ===== */
 :root{--gold:#e9bc63;--gold-l:#ffd98a;--ink:#d7dbe2;--muted:#9aa3b2;--panel:rgba(16,19,28,.82);--line:rgba(233,188,99,.35)}
-.intro{line-height:1.85;color:var(--ink);font-size:15.5px;margin:6px 0 4px}
+.intro{line-height:1.85;color:var(--ink);font-size:15.5px;margin:6px 0 4px;overflow-wrap:anywhere}
+.subtitle{line-height:1.85;color:var(--ink);font-size:15.5px;margin:6px 0 4px;overflow-wrap:anywhere}
 .step-label{display:flex;align-items:center;gap:10px;color:var(--gold-l);font-weight:900;font-size:15px;letter-spacing:2px;margin:26px 0 12px}
 .step-label::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .step-label .no{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#ff5a00,var(--gold));color:#14100a;font-size:13px;letter-spacing:0}
@@ -118,7 +119,7 @@
  main{padding:28px 12px 60px}
  section{padding:24px 14px}
  h2{font-size:25px}
- .intro{font-size:14.5px}
+ .intro,.subtitle{font-size:14.5px}
  .mapwrap{max-width:100%}
  #q{font-size:16px;padding:13px 16px}
  .county-label{font-size:19px}.county-count{font-size:14px}
@@ -222,8 +223,9 @@
 </style></head><body>
 
 <main>
-<section><h2><span>🍜</span> 美食地圖</h2>
-<p class="intro">餓了？地圖比你還懂你。</p>
+<section><h2><span>🍜</span> 地表存活指南</h2>
+<p class="subtitle">餓了？地圖比你還懂你。</p>
+<p class="intro">任務目標：在胃袋發出警報前，以最短路徑抵達最近的高熱量據點。<br>已知風險：褲頭可能變緊、錢包可能變瘦。<br>核准狀態：准許執行，祝你好運。</p>
 <input id="q" type="search" placeholder="🔍 全站搜尋店名，例如：拉麵、牛肉湯、咖啡">
 <div id="nearby-wrap"><button type="button" id="nearby-btn">📍 我在附近</button><div id="nearby-status" aria-live="polite"></div></div>
 <div class="toolbar"><span id="nowtime"></span><div id="data-updated" aria-live="polite"></div><div class="legend">🟢 營業中　🟡 30分鐘內打烊　🔴 休息中　⚪ 營業時間未知。營業時間僅供參考，建議以 Google 地圖最新營業時間為準</div></div>
@@ -239,7 +241,7 @@
 <div id="map-box" style="display:none"></div>
 <h3 id="list-title"></h3>
 <div id="list"></div>
-</section></main><footer>© 2026 美食地圖 ｜ 使用 GitHub Pages 建立</footer>
+</section></main><footer>© 2026 地表存活指南 ｜ 使用 GitHub Pages 建立</footer>
 <canvas id="gold-particles"></canvas>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
