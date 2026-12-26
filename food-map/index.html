@@ -61,7 +61,7 @@
 .map-note{text-align:center;font-size:13px;color:var(--muted);margin:8px 0 0}
 /* 標題層級 */
 #city-title{color:var(--gold-l);font-size:26px;font-weight:900;margin:8px 0 14px}
-#city-title,#list-title,#map-box{scroll-margin-top:84px}
+#city-title,#list-title,#map-box,#cats,#subcats{scroll-margin-top:84px}
 #list-title{color:#fff;font-size:20px;font-weight:900;margin:22px 0 12px;padding-top:18px;border-top:1px solid var(--line)}
 #list-title:empty{display:none}
 .group-title{grid-column:1/-1;display:flex;align-items:center;gap:10px;color:var(--gold-l);font-size:18px;font-weight:900;margin:20px 0 2px}
@@ -597,6 +597,7 @@ if(randomMode){$('list').classList.remove('map-mode');$('list-title').textConten
 $('list-title').textContent=title+(nearbyMode?(viewMode==='map'?'（全部 '+arr.length+' 家，含休息中，依距離近到遠）':openOnly?'（營業中 '+arr.length+' 家，依距離近到遠）':'（依距離近到遠 '+arr.length+' 家）'):(viewMode==='map'?'（全部 '+arr.length+' 家，含休息中，依評價高到低）':openOnly?'（營業中 '+arr.length+' 家）':'（評價高到低 '+arr.length+' 家）'));
  if(!arr.length){$('list').classList.remove('map-mode');$('list').innerHTML='<p class="empty-msg">'+(title.startsWith('搜尋')?'雷達掃描完畢：該區域為美食荒漠。建議立刻擴大作戰半徑，或改吃超商緊急口糧。':openOnly?'目前這個範圍沒有查證到正在營業的店（營業時間未知的店不會顯示），可以切到「評價」看全部店家。':'這個縣市目前還沒有標記，換一個縣市看看。')+'</p>';return;}
  $('list').innerHTML=arr.map(shopCard).join('');bindCardLinkage();markSelectedCard();}
+function scrollNext(id){requestAnimationFrame(()=>{const el=$(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});});}
 function renderSubmodes(){
  $('submodes').innerHTML='';
  renderSubcats();
@@ -614,7 +615,7 @@ function renderSubcats(){
   const randomChip=mode==='area'?'<button class="chip random-chip'+(randomMode&&randomKind==='any'?' on':'')+'" id="random-pick">🎲 想不到吃什麼</button>':'';
   const subChip=k=>'<button class="chip'+(subcat===k?' on':'')+'" data-subcat="'+escHtml(k)+'">'+escHtml(k)+'<span class="cnt">'+arr.filter(d=>key(d)===k).length+'</span></button>';
    box.innerHTML='<div class="subcat-label">③ '+label+'</div><div class="subcat-row">'+back+randomChip+'<button class="chip'+(!subcat&&!randomMode?' on':'')+'" data-subcat="">全部<span class="cnt">'+arr.length+'</span></button>'+(mode==='cat'?groupedKeysHtml(keys,subChip):keys.map(subChip).join(''))+'</div>';
-  box.querySelectorAll('[data-subcat]').forEach(b=>b.onclick=()=>{randomMode=false;randomShop=null;subcat=b.dataset.subcat||null;renderSubcats();renderList(listTitle(),shops());});
+  box.querySelectorAll('[data-subcat]').forEach(b=>b.onclick=()=>{randomMode=false;randomShop=null;subcat=b.dataset.subcat||null;renderSubcats();renderList(listTitle(),shops());scrollNext('list-title');});
   const rp=$('random-pick');if(rp)rp.onclick=()=>{subcat=null;randomMode=true;randomKind='any';randomShop=null;listMode='rating';openOnly=false;viewMode='normal';$('view-normal').classList.add('on');$('view-map').classList.remove('on');syncOpenUI();pickRandomShop();renderSubcats();renderList(listTitle(),shops());$('list-title').scrollIntoView({behavior:'smooth',block:'start'});};
   const po=$('pick-one');if(po)po.onclick=()=>{randomMode=true;randomKind='type';randomShop=null;listMode='rating';openOnly=false;viewMode='normal';$('view-normal').classList.add('on');$('view-map').classList.remove('on');syncOpenUI();pickRandomShop();renderSubcats();renderList(listTitle(),shops());$('list-title').scrollIntoView({behavior:'smooth',block:'start'});};
  }
@@ -622,13 +623,13 @@ function renderSubcats(){
 }
 function renderCats(){const arr=city==='全部地區'?DATA:DATA.filter(d=>d.city===city);
  $('modes').innerHTML='<button class="'+(mode==='area'?'on':'')+'" data-mode="area">🗺 依照區域</button><button class="'+(mode==='cat'?'on':'')+'" data-mode="cat">🍽 依照食物種類</button>';
- document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{nearbyMode=false;randomMode=false;randomShop=null;mode=b.dataset.mode;cat=null;subcat=null;submode=mode==='area'?'cat':'area';renderCats();renderList(city+'・全部',shops());});
+ document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{nearbyMode=false;randomMode=false;randomShop=null;mode=b.dataset.mode;cat=null;subcat=null;submode=mode==='area'?'cat':'area';renderCats();renderList(city+'・全部',shops());scrollNext('cats');});
  const keyOf=d=>mode==='cat'?d.c:distKey(d);
  const count=k=>arr.filter(d=>keyOf(d)===k).length;
  const keys=[...new Set(arr.map(keyOf))].sort((a,b)=>count(b)-count(a));
  const catChip=k=>'<button class="chip" data-cat="'+escHtml(k)+'">'+escHtml(k)+'<span class="cnt">'+count(k)+'</span></button>';
  $('cats').innerHTML='<button class="chip on" data-cat="">全部<span class="cnt">'+arr.length+'</span></button>'+(mode==='area'?groupedKeysHtml(keys,catChip):keys.map(catChip).join(''));
- document.querySelectorAll('#cats .chip').forEach(b=>b.onclick=()=>{nearbyMode=false;randomMode=false;randomShop=null;cat=b.dataset.cat||null;subcat=null;document.querySelectorAll('#cats .chip').forEach(x=>x.classList.toggle('on',x===b));renderSubmodes();renderList(listTitle(),shops());});renderSubmodes();}
+ document.querySelectorAll('#cats .chip').forEach(b=>b.onclick=()=>{nearbyMode=false;randomMode=false;randomShop=null;cat=b.dataset.cat||null;subcat=null;document.querySelectorAll('#cats .chip').forEach(x=>x.classList.toggle('on',x===b));renderSubmodes();renderList(listTitle(),shops());scrollNext(cat?'subcats':'list-title');});renderSubmodes();}
 
 function nearbyFail(msg){
  const st=$('nearby-status'),btn=$('nearby-btn');
