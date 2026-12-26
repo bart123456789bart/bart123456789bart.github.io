@@ -198,12 +198,12 @@
  .locate-btn{min-height:36px}
 }
 @media(prefers-reduced-motion:reduce){#map-loading:before,.shop-popup .leaflet-popup-content-wrapper{animation:none}.shop-pin,.map-tools button,.locate-btn,.pop-btn{transition:none}}
-</style><script>/* 試用版到期檢查：2026-12-26 23:34 Asia/Taipei 到期，內容凍結不修改 */
-(function(){var EXP=Date.parse('2026-12-26T23:34:00+08:00');
+</style><script>/* 試用版到期檢查：2026-12-27 23:34 Asia/Taipei 到期，內容凍結不修改 */
+(function(){var EXP=Date.parse('2026-12-27T23:34:00+08:00');
 function expired(){return Date.now()>=EXP;}
 function lock(){if(!expired())return false;
  document.title='美食地圖試用版已到期';
- if(document.body){document.body.innerHTML='<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#0b0e12;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center"><section style="max-width:520px;border:1px solid rgba(233,188,99,.55);border-radius:20px;padding:36px 24px;background:rgba(16,19,28,.92)"><h1 style="color:#ffd98a;margin:0 0 14px;font-size:28px">試用版已到期</h1><p style="line-height:1.8;color:#d7dbe2;margin:0">美食地圖試用版已於 2026-12-26 23:34（Asia/Taipei）到期，無法再使用。</p></section></main>';document.body.style.margin='0';}
+ if(document.body){document.body.innerHTML='<main style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#0b0e12;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center"><section style="max-width:520px;border:1px solid rgba(233,188,99,.55);border-radius:20px;padding:36px 24px;background:rgba(16,19,28,.92)"><h1 style="color:#ffd98a;margin:0 0 14px;font-size:28px">試用版已到期</h1><p style="line-height:1.8;color:#d7dbe2;margin:0">美食地圖試用版已於 2026-12-27 23:34（Asia/Taipei）到期，無法再使用。</p></section></main>';document.body.style.margin='0';}
  return true;}
 if(expired()){document.documentElement.style.visibility='hidden';document.addEventListener('DOMContentLoaded',function(){lock();document.documentElement.style.visibility='';});}
 setInterval(lock,1000);})();
