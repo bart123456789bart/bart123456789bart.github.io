@@ -102,3 +102,9 @@ footer{letter-spacing:2px}
 }
 img{height:auto}
 .shot img{object-fit:cover}
+
+/* 手機版導覽列修正（2026-12-29 檢查） */
+@media(max-width:640px){
+ nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:12px 8px}
+ nav a{margin:0;font-size:14px;white-space:nowrap}
+}
